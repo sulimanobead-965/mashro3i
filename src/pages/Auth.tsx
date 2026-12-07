@@ -118,110 +118,105 @@ const Auth = () => {
     }
   };
 
+  const fieldClass =
+    "h-14 rounded-full border-0 bg-white/80 text-center text-base text-neutral-800 placeholder:text-neutral-400 shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)] ring-1 ring-black/[0.04] focus-visible:ring-2 focus-visible:ring-neutral-300 focus-visible:ring-offset-0";
+  const buttonClass =
+    "h-14 w-full rounded-full bg-neutral-900 text-base font-medium text-white shadow-lg shadow-black/10 hover:bg-neutral-800";
+
   return (
-    <div className="min-h-screen flex items-center justify-center p-4" dir="rtl" style={{
-      background: `linear-gradient(135deg, rgba(248,249,255,0.45) 0%, rgba(220,232,255,0.2) 50%, rgba(11,46,107,0.45) 100%), url(${import.meta.env.BASE_URL}cover.jpg) 65% center / cover no-repeat, #e8edff`,
-    }}>
-      <Card className="w-full max-w-md shadow-2xl border-0" style={{ backgroundColor: "white" }}>
-        <CardHeader className="text-center pb-2">
-          <img src={logo} alt="MASHRO3I" className="h-48 mx-auto mb-2" />
-          <CardDescription style={{ color: "#1E5FD9" }}>نظام إدارة المشاريع والتكاليف</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Tabs defaultValue="signin" className="w-full">
-            <TabsList className="grid w-full grid-cols-2" style={{ backgroundColor: "#E8F0FF" }}>
-              <TabsTrigger value="signin" className="data-[state=active]:text-white" style={{ color: "#1E5FD9" }} data-state-active-bg="#1E5FD9">تسجيل الدخول</TabsTrigger>
-              <TabsTrigger value="signup" className="data-[state=active]:text-white" style={{ color: "#1E5FD9" }}>إنشاء حساب</TabsTrigger>
-            </TabsList>
+    <div className="relative min-h-screen flex items-center justify-center p-6 bg-neutral-50 overflow-hidden" dir="rtl">
+      <div
+        aria-hidden="true"
+        className="absolute inset-0"
+        style={{
+          backgroundImage: `url(${import.meta.env.BASE_URL}cover.jpg)`,
+          backgroundSize: "cover",
+          backgroundPosition: "65% center",
+          filter: "grayscale(1)",
+        }}
+      />
+      <div aria-hidden="true" className="absolute inset-0 bg-neutral-50/[0.88]" />
+      <div
+        className="relative w-full max-w-sm rounded-[2rem] border border-white/70 px-7 py-10 shadow-[0_20px_60px_rgba(0,0,0,0.08)]"
+        style={{ backgroundColor: "rgba(245,245,245,0.72)", backdropFilter: "blur(18px)", WebkitBackdropFilter: "blur(18px)" }}
+      >
+        <img src={logo} alt="MASHRO3I" className="h-28 w-auto mx-auto mb-10 drop-shadow-[0_8px_20px_rgba(30,95,217,0.25)]" />
 
-            <TabsContent value="signin">
-              <form onSubmit={handleSignIn} className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="signin-phone" style={{ color: "#163F8F" }}>رقم الهاتف</Label>
-                  <Input
-                    id="signin-phone"
-                    type="text"
-                    value={signInForm.phone}
-                    onChange={(e) => setSignInForm({ ...signInForm, phone: e.target.value })}
-                    placeholder="+96512345678"
-                    required
-                    dir="ltr"
-                    className="focus:ring-2"
-                    style={{ backgroundColor: "#F5F8FF", color: "#333", borderColor: "#BFD3F7" }}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="signin-password" style={{ color: "#163F8F" }}>كلمة المرور</Label>
-                  <Input
-                    id="signin-password"
-                    type="password"
-                    value={signInForm.password}
-                    onChange={(e) => setSignInForm({ ...signInForm, password: e.target.value })}
-                    placeholder="••••••"
-                    required
-                    dir="ltr"
-                    className="focus:ring-2"
-                    style={{ backgroundColor: "#F5F8FF", color: "#333", borderColor: "#BFD3F7" }}
-                  />
-                </div>
-                <Button type="submit" className="w-full text-white hover:opacity-90" disabled={loading} style={{ backgroundColor: "#1E5FD9" }}>
-                  {loading ? "جاري تسجيل الدخول..." : "تسجيل الدخول"}
-                </Button>
-              </form>
-            </TabsContent>
+        <Tabs defaultValue="signin" className="w-full">
+          <TabsList className="grid w-full grid-cols-2 h-12 rounded-full bg-black/[0.03] p-1 mb-6">
+            <TabsTrigger value="signin" className="rounded-full text-base text-neutral-500 data-[state=active]:bg-white data-[state=active]:text-neutral-900 data-[state=active]:shadow-sm">تسجيل الدخول</TabsTrigger>
+            <TabsTrigger value="signup" className="rounded-full text-base text-neutral-500 data-[state=active]:bg-white data-[state=active]:text-neutral-900 data-[state=active]:shadow-sm">إنشاء حساب</TabsTrigger>
+          </TabsList>
 
-            <TabsContent value="signup">
-              <form onSubmit={handleSignUp} className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="signup-username" style={{ color: "#163F8F" }}>اسم المستخدم</Label>
-                  <Input
-                    id="signup-username"
-                    type="text"
-                    value={signUpForm.username}
-                    onChange={(e) => setSignUpForm({ ...signUpForm, username: e.target.value })}
-                    placeholder="اسم المستخدم"
-                    required
-                    dir="rtl"
-                    className="focus:ring-2"
-                    style={{ backgroundColor: "#F5F8FF", color: "#333", borderColor: "#BFD3F7" }}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="signup-phone" style={{ color: "#163F8F" }}>رقم الهاتف</Label>
-                  <Input
-                    id="signup-phone"
-                    type="text"
-                    value={signUpForm.phone}
-                    onChange={(e) => setSignUpForm({ ...signUpForm, phone: e.target.value })}
-                    placeholder="+96512345678"
-                    required
-                    dir="ltr"
-                    className="focus:ring-2"
-                    style={{ backgroundColor: "#F5F8FF", color: "#333", borderColor: "#BFD3F7" }}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="signup-password" style={{ color: "#163F8F" }}>كلمة المرور</Label>
-                  <Input
-                    id="signup-password"
-                    type="password"
-                    value={signUpForm.password}
-                    onChange={(e) => setSignUpForm({ ...signUpForm, password: e.target.value })}
-                    placeholder="••••••"
-                    required
-                    dir="ltr"
-                    className="focus:ring-2"
-                    style={{ backgroundColor: "#F5F8FF", color: "#333", borderColor: "#BFD3F7" }}
-                  />
-                </div>
-                <Button type="submit" className="w-full text-white hover:opacity-90" disabled={loading} style={{ backgroundColor: "#1E5FD9" }}>
-                  {loading ? "جاري إنشاء الحساب..." : "إنشاء حساب جديد"}
-                </Button>
-              </form>
-            </TabsContent>
-          </Tabs>
-        </CardContent>
-      </Card>
+          <TabsContent value="signin">
+            <form onSubmit={handleSignIn} className="space-y-4">
+              <Input
+                id="signin-phone"
+                type="tel"
+                inputMode="tel"
+                aria-label="رقم الهاتف"
+                value={signInForm.phone}
+                onChange={(e) => setSignInForm({ ...signInForm, phone: e.target.value })}
+                placeholder="رقم الهاتف"
+                required
+                className={fieldClass}
+              />
+              <Input
+                id="signin-password"
+                type="password"
+                aria-label="كلمة المرور"
+                value={signInForm.password}
+                onChange={(e) => setSignInForm({ ...signInForm, password: e.target.value })}
+                placeholder="كلمة المرور"
+                required
+                className={fieldClass}
+              />
+              <Button type="submit" className={buttonClass} disabled={loading}>
+                {loading ? "جاري الدخول..." : "دخول"}
+              </Button>
+            </form>
+          </TabsContent>
+
+          <TabsContent value="signup">
+            <form onSubmit={handleSignUp} className="space-y-4">
+              <Input
+                id="signup-username"
+                type="text"
+                aria-label="اسم المستخدم"
+                value={signUpForm.username}
+                onChange={(e) => setSignUpForm({ ...signUpForm, username: e.target.value })}
+                placeholder="اسم المستخدم"
+                required
+                className={fieldClass}
+              />
+              <Input
+                id="signup-phone"
+                type="tel"
+                inputMode="tel"
+                aria-label="رقم الهاتف"
+                value={signUpForm.phone}
+                onChange={(e) => setSignUpForm({ ...signUpForm, phone: e.target.value })}
+                placeholder="رقم الهاتف"
+                required
+                className={fieldClass}
+              />
+              <Input
+                id="signup-password"
+                type="password"
+                aria-label="كلمة المرور"
+                value={signUpForm.password}
+                onChange={(e) => setSignUpForm({ ...signUpForm, password: e.target.value })}
+                placeholder="كلمة المرور (6 خانات على الأقل)"
+                required
+                className={fieldClass}
+              />
+              <Button type="submit" className={buttonClass} disabled={loading}>
+                {loading ? "جاري إنشاء الحساب..." : "إنشاء حساب"}
+              </Button>
+            </form>
+          </TabsContent>
+        </Tabs>
+      </div>
     </div>
   );
 };

@@ -8,47 +8,47 @@ All colors MUST be HSL.
 
 @layer base {
   :root {
-    --background: 230 100% 98%;
-    --foreground: 219 65% 24%;
+    --background: 0 0% 98%;
+    --foreground: 220 15% 15%;
 
     --card: 0 0% 100%;
-    --card-foreground: 219 65% 24%;
+    --card-foreground: 220 15% 15%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 219 65% 24%;
+    --popover-foreground: 220 15% 15%;
 
-    --primary: 217 78% 48%;
+    --primary: 220 15% 12%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 217 60% 95%;
-    --secondary-foreground: 217 60% 45%;
+    --secondary: 220 10% 95%;
+    --secondary-foreground: 220 15% 15%;
 
-    --muted: 217 40% 92%;
-    --muted-foreground: 217 30% 50%;
+    --muted: 220 10% 95%;
+    --muted-foreground: 220 8% 46%;
 
-    --accent: 217 65% 90%;
-    --accent-foreground: 217 60% 45%;
+    --accent: 220 10% 94%;
+    --accent-foreground: 220 15% 15%;
 
-    --destructive: 0 85% 55%;
+    --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 217 40% 85%;
-    --input: 217 40% 95%;
-    --ring: 217 78% 48%;
+    --border: 220 10% 90%;
+    --input: 220 10% 90%;
+    --ring: 220 10% 70%;
 
-    --page-title: 219 75% 30%;
-    --card-title: 219 70% 30%;
+    --page-title: 220 15% 12%;
+    --card-title: 220 15% 15%;
 
-    --radius: 0.5rem;
+    --radius: 0.75rem;
 
-    --sidebar-background: 217 78% 48%;
-    --sidebar-foreground: 0 0% 100%;
-    --sidebar-primary: 0 0% 100%;
-    --sidebar-primary-foreground: 217 78% 48%;
-    --sidebar-accent: 217 60% 70%;
-    --sidebar-accent-foreground: 0 0% 100%;
-    --sidebar-border: 217 50% 75%;
-    --sidebar-ring: 0 0% 100%;
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 220 15% 15%;
+    --sidebar-primary: 220 15% 12%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 220 10% 95%;
+    --sidebar-accent-foreground: 220 15% 15%;
+    --sidebar-border: 220 10% 90%;
+    --sidebar-ring: 220 10% 70%;
   }
 
   .dark {

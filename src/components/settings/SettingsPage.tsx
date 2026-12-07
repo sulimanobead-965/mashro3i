@@ -31,12 +31,12 @@ interface ThemeSettings {
 }
 
 const defaultTheme: ThemeSettings = {
-  primaryColor: "#1E5FD9",
-  backgroundColor: "#F3F7FE",
+  primaryColor: "#1A1D23",
+  backgroundColor: "#FAFAFA",
   cardColor: "#FFFFFF",
-  textColor: "#14306A",
-  pageTitleColor: "#0F2E70",
-  cardTitleColor: "#143A85",
+  textColor: "#21252D",
+  pageTitleColor: "#1A1D23",
+  cardTitleColor: "#21252D",
 };
 
 export const SettingsPage = () => {
