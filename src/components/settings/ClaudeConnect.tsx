@@ -8,7 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useLanguage } from "@/contexts/LanguageContext";
 
-const MCP_BASE = (import.meta.env.VITE_MCP_URL as string | undefined)?.replace(/\/+$/, "");
+const MCP_BASE = ((import.meta.env.VITE_MCP_URL as string | undefined) || `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/mashro3i-mcp`).replace(/\/+$/, "");
 
 const T = {
   ar: {
