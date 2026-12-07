@@ -3,7 +3,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Copy, Check, Link2, Sparkles, ShieldAlert } from "lucide-react";
+import { Copy, Check, Link2, Sparkles, ShieldAlert, PlayCircle } from "lucide-react";
+import { openClaudeTour } from "@/components/ClaudeTour";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -142,6 +143,10 @@ export default function ClaudeConnect() {
             </ol>
           </div>
         )}
+        <Button variant="outline" onClick={openClaudeTour} className="w-full gap-2 rounded-full">
+          <PlayCircle className="h-4 w-4" />
+          {language === "en" ? "Show me how" : "اعرض الشرح خطوة بخطوة"}
+        </Button>
         <div className="flex items-start gap-2 rounded-2xl border border-amber-300/60 bg-amber-50 p-3 text-xs text-amber-900">
           <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5" />
           <span>{s.warn}</span>

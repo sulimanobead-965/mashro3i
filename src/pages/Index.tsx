@@ -7,6 +7,7 @@ import { BudgetPage } from "@/components/budget/BudgetPage";
 import { SettingsPage } from "@/components/settings/SettingsPage";
 import { HomeIcon, type HomeSection } from "@/components/HomeIcon";
 import { InstallHint } from "@/components/InstallHint";
+import ClaudeTour, { CLAUDE_TOUR_EVENT } from "@/components/ClaudeTour";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { LogOut, User, Settings, X, Pencil, Check, ArrowRight } from "lucide-react";
@@ -56,6 +57,11 @@ const Index = () => {
   const [editingProjectName, setEditingProjectName] = useState(false);
   const [tempProjectName, setTempProjectName] = useState("");
   const [showSettings, setShowSettings] = useState(false);
+  useEffect(() => {
+    const close = () => { setShowSettings(false); setView("home"); };
+    window.addEventListener(CLAUDE_TOUR_EVENT, close);
+    return () => window.removeEventListener(CLAUDE_TOUR_EVENT, close);
+  }, []);
   const [view, setView] = useState<"home" | HomeSection>("home");
   const navigate = useNavigate();
   const { t, dir } = useLanguage();
@@ -253,7 +259,7 @@ const Index = () => {
         <div className="mx-auto flex min-h-[100dvh] max-w-md flex-col px-5 pt-safe pb-safe">
           <div className="flex items-center justify-end gap-1">
             <LanguageSwitcher />
-            <Button variant="ghost" size="icon" className="h-11 w-11" onClick={() => setShowSettings(true)} aria-label={t('tabs.settings')}>
+            <Button variant="ghost" size="icon" className="h-11 w-11" onClick={() => setShowSettings(true)} aria-label={t('tabs.settings')} data-tour="settings">
               <HomeIcon section="settings" plain size={32} />
             </Button>
             <Button variant="ghost" size="icon" className="text-muted-foreground" onClick={handleLogout} aria-label={t('logout')}>
@@ -271,6 +277,7 @@ const Index = () => {
           </div>
 
           <InstallHint />
+          <ClaudeTour />
           <nav aria-label={t('home.sections')} className="grid grid-cols-4 gap-1 rounded-[28px] bg-card px-2 py-4 shadow-[0_8px_24px_rgba(90,60,20,0.08)]">
             {sections.map((s) => (
               <button
