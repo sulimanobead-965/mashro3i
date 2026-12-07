@@ -23,6 +23,10 @@ const translations: Record<Language, Record<string, string>> = {
     'tabs.budget': 'الميزانية',
     'tabs.reports': 'التقارير',
     'tabs.settings': 'الإعدادات',
+    'home.addInvoice': 'إضافة فاتورة',
+    'home.sections': 'أقسام التطبيق',
+    'home.projectName': 'اسم المشروع',
+    'home.editProjectName': 'تعديل اسم المشروع',
 
     // Budget Tabs
     'budget.obligations': 'الالتزامات',
@@ -285,6 +289,10 @@ const translations: Record<Language, Record<string, string>> = {
     'tabs.budget': 'Budget',
     'tabs.reports': 'Reports',
     'tabs.settings': 'Settings',
+    'home.addInvoice': 'Add Invoice',
+    'home.sections': 'App sections',
+    'home.projectName': 'Project name',
+    'home.editProjectName': 'Edit project name',
 
     // Budget Tabs
     'budget.obligations': 'Obligations',

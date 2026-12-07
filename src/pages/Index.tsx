@@ -5,10 +5,10 @@ import { ReportsSection } from "@/components/ReportsSection";
 import { ImageUploadAnalysis } from "@/components/ImageUploadAnalysis";
 import { BudgetPage } from "@/components/budget/BudgetPage";
 import { SettingsPage } from "@/components/settings/SettingsPage";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { HomeIcon, type HomeSection } from "@/components/HomeIcon";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { LogOut, User, Settings, X, Building2, Pencil, Check } from "lucide-react";
+import { LogOut, User, Settings, X, Pencil, Check, ArrowRight } from "lucide-react";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useNavigate } from "react-router-dom";
 import { Session } from "@supabase/supabase-js";
@@ -55,6 +55,7 @@ const Index = () => {
   const [editingProjectName, setEditingProjectName] = useState(false);
   const [tempProjectName, setTempProjectName] = useState("");
   const [showSettings, setShowSettings] = useState(false);
+  const [view, setView] = useState<"home" | HomeSection>("home");
   const navigate = useNavigate();
   const { t, dir } = useLanguage();
 
@@ -211,120 +212,113 @@ const Index = () => {
     );
   }
 
+  const sections: { key: HomeSection; label: string }[] = [
+    { key: "invoice", label: t('home.addInvoice') },
+    { key: "costs", label: t('tabs.costs') },
+    { key: "budget", label: t('tabs.budget') },
+    { key: "reports", label: t('tabs.reports') },
+  ];
+  const currentSection = sections.find((s) => s.key === view);
+
+  const projectNameEditor = editingProjectName ? (
+    <div className="flex items-center gap-1">
+      <Input
+        value={tempProjectName}
+        onChange={(e) => setTempProjectName(e.target.value)}
+        className="h-9 w-48 text-center"
+        aria-label={t('home.projectName')}
+        autoFocus
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') handleSaveProjectName();
+          if (e.key === 'Escape') setEditingProjectName(false);
+        }}
+      />
+      <Button variant="ghost" size="icon" className="h-9 w-9" onClick={handleSaveProjectName} aria-label={t('common.save')}>
+        <Check className="h-4 w-4" />
+      </Button>
+    </div>
+  ) : (
+    <div className="flex items-center gap-1">
+      <h1 className="text-2xl font-extrabold text-foreground">{projectName}</h1>
+      <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground" onClick={startEditingProjectName} aria-label={t('home.editProjectName')}>
+        <Pencil className="h-4 w-4" />
+      </Button>
+    </div>
+  );
+
   return (
     <div className="min-h-screen bg-background" dir={dir}>
-      <header className="border-b bg-card">
-        <div className="container mx-auto px-4 py-3 sm:py-6">
-          <div className="flex flex-wrap justify-between items-center gap-3">
-            <div className="flex items-center gap-4">
-              <img src={logo} alt="MASHRO3I" className="h-12 sm:h-14 w-auto" />
-              <p className="hidden sm:block text-xl text-muted-foreground">{t('app.subtitle')}</p>
-            </div>
-            <div className="flex flex-wrap items-center gap-3 sm:gap-4">
-              <div className="flex items-center gap-2 text-sm sm:border-l sm:pl-4">
-                <Building2 className="h-4 w-4 text-primary" />
-                {editingProjectName ? (
-                  <div className="flex items-center gap-1">
-                    <Input
-                      value={tempProjectName}
-                      onChange={(e) => setTempProjectName(e.target.value)}
-                      className="h-7 w-32 text-sm"
-                      autoFocus
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') handleSaveProjectName();
-                        if (e.key === 'Escape') setEditingProjectName(false);
-                      }}
-                    />
-                    <Button variant="ghost" size="icon" className="h-6 w-6" onClick={handleSaveProjectName}>
-                      <Check className="h-3 w-3" />
-                    </Button>
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-1">
-                    <span className="font-medium">{projectName}</span>
-                    <Button variant="ghost" size="icon" className="h-6 w-6" onClick={startEditingProjectName}>
-                      <Pencil className="h-3 w-3" />
-                    </Button>
-                  </div>
-                )}
-              </div>
-              <div className="flex items-center gap-2 text-sm">
-                <User className="h-4 w-4" />
-                <span dir="ltr">{username || t('user')}</span>
-              </div>
-            </div>
+      {view === "home" ? (
+        <div className="mx-auto flex min-h-screen max-w-md flex-col px-5 pt-5 pb-10">
+          <div className="flex items-center justify-end gap-1">
+            <LanguageSwitcher />
+            <Button variant="ghost" size="icon" className="h-11 w-11" onClick={() => setShowSettings(true)} aria-label={t('tabs.settings')}>
+              <HomeIcon section="settings" plain size={32} />
+            </Button>
+            <Button variant="ghost" size="icon" className="text-muted-foreground" onClick={handleLogout} aria-label={t('logout')}>
+              <LogOut className="h-5 w-5" />
+            </Button>
           </div>
-        </div>
-      </header>
 
-      <main className="container mx-auto px-3 sm:px-4 py-4 sm:py-8 pb-24">
-        <div
-          className="relative mb-4 sm:mb-8 h-32 sm:h-52 overflow-hidden rounded-xl shadow-md bg-primary/20"
-          style={{ backgroundImage: `url(${import.meta.env.BASE_URL}cover.jpg)`, backgroundSize: "cover", backgroundPosition: "65% 60%", filter: "sepia(0.2)" }}
-        >
-          <div className="absolute inset-0 bg-gradient-to-t from-[#2A1C0E]/65 via-[#2A1C0E]/10 to-transparent" />
-          <div className="absolute bottom-3 sm:bottom-5 inset-x-4 sm:inset-x-6 text-white">
-            <h1 className="text-xl sm:text-3xl font-bold drop-shadow">{projectName}</h1>
-            <p className="text-xs sm:text-sm opacity-90 drop-shadow">{t('auth.subtitle')}</p>
+          <div className="flex flex-1 flex-col items-center justify-center gap-3 py-6 text-center">
+            <img src={logo} alt="MASHRO3I" className="h-56 w-auto drop-shadow-[0_12px_28px_rgba(180,120,30,0.18)]" />
+            {projectNameEditor}
+            <span className="flex items-center gap-1 text-sm text-muted-foreground">
+              <User className="h-4 w-4" aria-hidden="true" />
+              <span dir="ltr">{username || t('user')}</span>
+            </span>
           </div>
+
+          <nav aria-label={t('home.sections')} className="grid grid-cols-4 gap-1 rounded-[28px] bg-card px-2 py-4 shadow-[0_8px_24px_rgba(90,60,20,0.08)]">
+            {sections.map((s) => (
+              <button
+                key={s.key}
+                type="button"
+                onClick={() => setView(s.key)}
+                className="flex flex-col items-center gap-2 rounded-2xl py-2 text-foreground transition-transform active:scale-95"
+              >
+                <HomeIcon section={s.key} size={68} />
+                <span className="text-[13px] font-semibold leading-tight">{s.label}</span>
+              </button>
+            ))}
+          </nav>
         </div>
-        <Tabs defaultValue="home" className="w-full">
-          <TabsList className="grid w-full max-w-2xl mx-auto grid-cols-4 mb-4 sm:mb-8">
-            <TabsTrigger value="home">{t('tabs.home')}</TabsTrigger>
-            <TabsTrigger value="costs">{t('tabs.costs')}</TabsTrigger>
-            <TabsTrigger value="budget">{t('tabs.budget')}</TabsTrigger>
-            <TabsTrigger value="reports">{t('tabs.reports')}</TabsTrigger>
-          </TabsList>
+      ) : (
+        <>
+          <header className="sticky top-0 z-40 border-b bg-card/95 backdrop-blur">
+            <div className="container mx-auto flex items-center justify-between gap-3 px-3 py-2 sm:px-4">
+              <div className="flex items-center gap-2">
+                <Button variant="ghost" size="icon" onClick={() => setView("home")} aria-label={t('tabs.home')}>
+                  <ArrowRight className={`h-5 w-5 ${dir === 'ltr' ? 'rotate-180' : ''}`} />
+                </Button>
+                <span className="flex h-9 w-9 items-center justify-center">
+                  {currentSection && <HomeIcon section={currentSection.key} plain size={36} />}
+                </span>
+                <h1 className="text-lg font-bold">{currentSection?.label}</h1>
+              </div>
+              <button type="button" onClick={() => setView("home")} aria-label={t('tabs.home')}>
+                <img src={logo} alt="MASHRO3I" className="h-11 w-auto" />
+              </button>
+            </div>
+          </header>
 
-          <TabsContent value="home" className="space-y-6">
-            <ImageUploadAnalysis onSuccess={fetchCosts} />
-          </TabsContent>
-
-          <TabsContent value="costs" className="space-y-6">
-            <CostsTable costs={costs} onUpdate={fetchCosts} />
-          </TabsContent>
-
-          <TabsContent value="budget" className="space-y-6">
-            <BudgetPage />
-          </TabsContent>
-
-          <TabsContent value="reports" className="space-y-6">
-            <ReportsSection costs={costs} obligations={obligations} assets={assets} projectName={projectName} />
-          </TabsContent>
-        </Tabs>
-      </main>
-
-      <footer className="fixed bottom-0 left-0 right-0 border-t bg-card py-3">
-        <div className="container mx-auto px-2 sm:px-4 flex justify-center gap-1 sm:gap-4">
-          <LanguageSwitcher />
-          <Button
-            variant="ghost"
-            size="sm"
-            className="gap-2 text-muted-foreground hover:text-foreground"
-            onClick={() => setShowSettings(true)}
-          >
-            <Settings className="h-5 w-5" />
-            {t('tabs.settings')}
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="gap-2 text-muted-foreground hover:text-foreground"
-            onClick={handleLogout}
-            title={t('logout')}
-          >
-            <LogOut className="h-5 w-5" />
-            {t('logout')}
-          </Button>
-        </div>
-      </footer>
+          <main className="container mx-auto px-3 py-4 pb-12 sm:px-4 sm:py-8 space-y-6">
+            {view === "invoice" && <ImageUploadAnalysis onSuccess={fetchCosts} />}
+            {view === "costs" && <CostsTable costs={costs} onUpdate={fetchCosts} />}
+            {view === "budget" && <BudgetPage />}
+            {view === "reports" && (
+              <ReportsSection costs={costs} obligations={obligations} assets={assets} projectName={projectName} />
+            )}
+          </main>
+        </>
+      )}
 
       {showSettings && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-2 sm:p-4">
           <div className="bg-card rounded-lg w-full max-w-4xl max-h-[90vh] overflow-auto" dir={dir}>
             <div className="flex justify-between items-center p-4 border-b">
               <h2 className="text-xl font-semibold">{t('settings.title')}</h2>
-              <Button variant="ghost" size="icon" onClick={() => setShowSettings(false)}>
+              <Button variant="ghost" size="icon" onClick={() => setShowSettings(false)} aria-label={t('common.cancel')}>
                 <X className="h-5 w-5" />
               </Button>
             </div>
