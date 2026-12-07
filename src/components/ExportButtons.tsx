@@ -953,7 +953,6 @@ export const ExportButtons = ({ costs, obligations = [], assets = [], title = "�
             <SelectItem value="all">جميع التقارير</SelectItem>
             <SelectItem value="costs">التكاليف</SelectItem>
             <SelectItem value="obligations">الالتزامات</SelectItem>
-            <SelectItem value="assets">الأصول</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -1016,7 +1015,7 @@ export const ExportButtons = ({ costs, obligations = [], assets = [], title = "�
             </DialogHeader>
             
             <Tabs defaultValue="costs" className="w-full">
-              <TabsList className="grid w-full grid-cols-3">
+              <TabsList className="grid w-full grid-cols-2">
                 <TabsTrigger value="costs" className="gap-2">
                   التكاليف
                   {selectedCostIds.size > 0 && (
@@ -1030,14 +1029,6 @@ export const ExportButtons = ({ costs, obligations = [], assets = [], title = "�
                   {selectedObligationIds.size > 0 && (
                     <span className="text-xs bg-primary text-primary-foreground rounded-full px-2">
                       {selectedObligationIds.size}
-                    </span>
-                  )}
-                </TabsTrigger>
-                <TabsTrigger value="assets" className="gap-2">
-                  الأصول
-                  {selectedAssetIds.size > 0 && (
-                    <span className="text-xs bg-primary text-primary-foreground rounded-full px-2">
-                      {selectedAssetIds.size}
                     </span>
                   )}
                 </TabsTrigger>

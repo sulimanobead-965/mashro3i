@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Checkbox } from "@/components/ui/checkbox";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { Plus, Trash2, Edit2, Check, X, CreditCard } from "lucide-react";
+import { Plus, Trash2, Edit2, Check, X, CreditCard, Search, FilterX } from "lucide-react";
 import { toast } from "sonner";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useCategoryNames } from "@/hooks/use-categories";
@@ -54,6 +54,32 @@ export function ObligationsSection({ obligations, onUpdate }: ObligationsSection
     due_date: "",
     status: "unpaid",
   });
+
+  // Filters
+  const [searchTerm, setSearchTerm] = useState("");
+  const [filterCategory, setFilterCategory] = useState("all");
+  const [filterStatus, setFilterStatus] = useState("all");
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
+
+  const filteredObligations = obligations.filter((o) => {
+    const term = searchTerm.trim().toLowerCase();
+    if (term && !o.description.toLowerCase().includes(term) && !o.category.toLowerCase().includes(term)) return false;
+    if (filterCategory !== "all" && o.category !== filterCategory) return false;
+    if (filterStatus !== "all" && getObligationStatus(o) !== filterStatus) return false;
+    if (fromDate && (!o.due_date || o.due_date < fromDate)) return false;
+    if (toDate && (!o.due_date || o.due_date > toDate)) return false;
+    return true;
+  });
+
+  const hasFilters = !!searchTerm || filterCategory !== "all" || filterStatus !== "all" || !!fromDate || !!toDate;
+  const clearFilters = () => {
+    setSearchTerm("");
+    setFilterCategory("all");
+    setFilterStatus("all");
+    setFromDate("");
+    setToDate("");
+  };
 
   // Multi-selection states
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -174,10 +200,10 @@ export function ObligationsSection({ obligations, onUpdate }: ObligationsSection
   };
 
   const toggleSelectAll = () => {
-    if (selectedIds.length === obligations.length) {
+    if (filteredObligations.length > 0 && filteredObligations.every(o => selectedIds.includes(o.id))) {
       setSelectedIds([]);
     } else {
-      setSelectedIds(obligations.map(o => o.id));
+      setSelectedIds(filteredObligations.map(o => o.id));
     }
   };
 
@@ -257,8 +283,8 @@ export function ObligationsSection({ obligations, onUpdate }: ObligationsSection
     onUpdate();
   };
 
-  const totalObligations = obligations.reduce((sum, o) => sum + o.amount, 0);
-  const totalPaidAmount = obligations.reduce((sum, o) => sum + (o.paid_amount || 0), 0);
+  const totalObligations = filteredObligations.reduce((sum, o) => sum + o.amount, 0);
+  const totalPaidAmount = filteredObligations.reduce((sum, o) => sum + (o.paid_amount || 0), 0);
   const totalRemainingAmount = totalObligations - totalPaidAmount;
 
   return (
@@ -306,6 +332,47 @@ export function ObligationsSection({ obligations, onUpdate }: ObligationsSection
           </Card>
         </div>
 
+        <div className="grid grid-cols-2 lg:grid-cols-6 gap-3 rounded-2xl border bg-muted/30 p-3">
+          <div className="col-span-2 space-y-1">
+            <Label htmlFor="obligation-search" className="flex items-center gap-1 text-xs text-muted-foreground"><Search className="h-3.5 w-3.5" />{t('common.search')}</Label>
+            <Input id="obligation-search" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder={t('obligations.searchPlaceholder')} />
+          </div>
+          <div className="space-y-1">
+            <Label className="text-xs text-muted-foreground">{t('obligations.category')}</Label>
+            <Select value={filterCategory} onValueChange={setFilterCategory}>
+              <SelectTrigger aria-label={t('obligations.category')}><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">{t('costs.allCategories')}</SelectItem>
+                {categories.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1">
+            <Label className="text-xs text-muted-foreground">{t('obligations.status')}</Label>
+            <Select value={filterStatus} onValueChange={setFilterStatus}>
+              <SelectTrigger aria-label={t('obligations.status')}><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">{t('obligations.allStatuses')}</SelectItem>
+                {statuses.map((st) => <SelectItem key={st.value} value={st.value}>{st.label}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor="obligation-from" className="text-xs text-muted-foreground">{t('obligations.dueFrom')}</Label>
+            <Input id="obligation-from" type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} />
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor="obligation-to" className="text-xs text-muted-foreground">{t('obligations.dueTo')}</Label>
+            <Input id="obligation-to" type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} />
+          </div>
+          {hasFilters && (
+            <div className="col-span-2 lg:col-span-6 flex items-center justify-between gap-2 text-sm text-muted-foreground">
+              <span>{t('obligations.showing').replace('{shown}', String(filteredObligations.length)).replace('{total}', String(obligations.length))}</span>
+              <Button variant="ghost" size="sm" onClick={clearFilters} className="gap-1"><FilterX className="h-4 w-4" />{t('costs.clearFilters')}</Button>
+            </div>
+          )}
+        </div>
+
         {isAdding && (
           <div className="grid grid-cols-2 md:grid-cols-6 gap-3 p-4 border rounded-lg bg-muted/30">
             <div>
@@ -345,7 +412,7 @@ export function ObligationsSection({ obligations, onUpdate }: ObligationsSection
             <TableRow>
               <TableHead className="w-12">
                 <Checkbox
-                  checked={obligations.length > 0 && selectedIds.length === obligations.length}
+                  checked={filteredObligations.length > 0 && filteredObligations.every(o => selectedIds.includes(o.id))}
                   onCheckedChange={toggleSelectAll}
                 />
               </TableHead>
@@ -360,7 +427,14 @@ export function ObligationsSection({ obligations, onUpdate }: ObligationsSection
             </TableRow>
           </TableHeader>
           <TableBody>
-            {obligations.map((obligation) => (
+            {filteredObligations.length === 0 && (
+              <TableRow>
+                <TableCell colSpan={9} className="text-center text-muted-foreground py-8">
+                  {hasFilters ? t('obligations.noMatches') : t('common.noData')}
+                </TableCell>
+              </TableRow>
+            )}
+            {filteredObligations.map((obligation) => (
               <TableRow key={obligation.id}>
                 <TableCell>
                   <Checkbox

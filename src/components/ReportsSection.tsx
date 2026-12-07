@@ -116,15 +116,14 @@ export const ReportsSection = ({ costs, obligations, assets = [], projectName = 
 
       {showExport && (
         <div className="animate-in slide-in-from-top-2 duration-200">
-          <ExportButtons costs={costs} obligations={obligations} assets={assets} title="تقرير-المشروع" projectName={projectName} />
+          <ExportButtons costs={costs} obligations={obligations} assets={[]} title="تقرير-المشروع" projectName={projectName} />
         </div>
       )}
 
       <Tabs defaultValue="costs" className="w-full">
-        <TabsList className="grid w-full max-w-lg mx-auto grid-cols-3 mb-3">
+        <TabsList className="grid w-full max-w-md mx-auto grid-cols-2 mb-3">
           <TabsTrigger value="costs">{t('reports.costs')}</TabsTrigger>
           <TabsTrigger value="obligations">{t('reports.obligations')}</TabsTrigger>
-          <TabsTrigger value="assets">{t('reports.assets')}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="costs" className="space-y-4">
@@ -215,89 +214,6 @@ export const ReportsSection = ({ costs, obligations, assets = [], projectName = 
           <ObligationsChartsSection obligations={obligations} />
         </TabsContent>
 
-        <TabsContent value="assets" className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base">{t('reports.totalAssets')}</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-2xl font-bold text-primary" dir="ltr">{formatCurrency(totalAssets)} KWD</p>
-                <p className="text-sm text-muted-foreground mt-2">{t('reports.assetsCount')}: {assets.length}</p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base">{t('reports.typesCount')}</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-2xl font-bold text-blue-600" dir="ltr">{assetsByType.length}</p>
-                <p className="text-sm text-muted-foreground mt-2">{t('reports.differentTypes')}</p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base">{t('reports.averageValue')}</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-2xl font-bold text-purple-600" dir="ltr">{formatCurrency(assets.length > 0 ? totalAssets / assets.length : 0)} KWD</p>
-                <p className="text-sm text-muted-foreground mt-2">{t('reports.perAsset')}</p>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Pie Chart */}
-          {assetsByType.length > 0 && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-xl">{t('reports.assetsByType')}</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                  <div>
-                    <Pie3D
-                      data={assetsByType.map(a => ({ name: a.name, value: a.value, color: a.color }))}
-                      height={340}
-                      depth={30}
-                      innerRadiusRatio={0.45}
-                      formatValue={formatCurrency}
-                      unit="KWD"
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>{t('reports.type')}</TableHead>
-                          <TableHead>{t('reports.valueLabel')}</TableHead>
-                          <TableHead>{t('reports.percentage')}</TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {assetsByType.map((item, index) => (
-                          <TableRow key={index}>
-                            <TableCell className="flex items-center gap-2">
-                              <div
-                                className="w-3 h-3 rounded-full"
-                                style={{ backgroundColor: item.color }}
-                              />
-                              {item.name}
-                            </TableCell>
-                            <TableCell dir="ltr">{formatCurrency(item.value)} KWD</TableCell>
-                            <TableCell>{item.percentage}%</TableCell>
-                          </TableRow>
-                        ))}
-                      </TableBody>
-                    </Table>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          )}
-        </TabsContent>
       </Tabs>
     </div>
   );
