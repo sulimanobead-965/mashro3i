@@ -217,7 +217,7 @@ const Index = () => {
         <div className="container mx-auto px-4 py-3 sm:py-6">
           <div className="flex flex-wrap justify-between items-center gap-3">
             <div className="flex items-center gap-4">
-              <img src={logo} alt="MASHRO3I" className="h-10 sm:h-12" />
+              <img src={logo} alt="MASHRO3I" className="h-12 sm:h-14 w-auto" />
               <p className="hidden sm:block text-xl text-muted-foreground">{t('app.subtitle')}</p>
             </div>
             <div className="flex flex-wrap items-center gap-3 sm:gap-4">

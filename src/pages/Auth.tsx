@@ -140,7 +140,7 @@ const Auth = () => {
         className="relative w-full max-w-sm rounded-[2rem] border border-white/70 px-7 py-10 shadow-[0_20px_60px_rgba(0,0,0,0.08)]"
         style={{ backgroundColor: "rgba(245,245,245,0.72)", backdropFilter: "blur(18px)", WebkitBackdropFilter: "blur(18px)" }}
       >
-        <img src={logo} alt="MASHRO3I" className="h-28 w-auto mx-auto mb-10 drop-shadow-[0_8px_20px_rgba(30,95,217,0.25)]" />
+        <img src={logo} alt="MASHRO3I" className="h-44 w-auto mx-auto mb-8 drop-shadow-[0_10px_24px_rgba(180,120,30,0.18)]" />
 
         <Tabs defaultValue="signin" className="w-full">
           <TabsList className="grid w-full grid-cols-2 h-12 rounded-full bg-black/[0.03] p-1 mb-6">
