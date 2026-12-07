@@ -6,6 +6,7 @@ import { ImageUploadAnalysis } from "@/components/ImageUploadAnalysis";
 import { BudgetPage } from "@/components/budget/BudgetPage";
 import { SettingsPage } from "@/components/settings/SettingsPage";
 import { HomeIcon, type HomeSection } from "@/components/HomeIcon";
+import { InstallHint } from "@/components/InstallHint";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { LogOut, User, Settings, X, Pencil, Check, ArrowRight } from "lucide-react";
@@ -249,7 +250,7 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-background" dir={dir}>
       {view === "home" ? (
-        <div className="mx-auto flex min-h-screen max-w-md flex-col px-5 pt-5 pb-10">
+        <div className="mx-auto flex min-h-[100dvh] max-w-md flex-col px-5 pt-safe pb-safe">
           <div className="flex items-center justify-end gap-1">
             <LanguageSwitcher />
             <Button variant="ghost" size="icon" className="h-11 w-11" onClick={() => setShowSettings(true)} aria-label={t('tabs.settings')}>
@@ -269,6 +270,7 @@ const Index = () => {
             </span>
           </div>
 
+          <InstallHint />
           <nav aria-label={t('home.sections')} className="grid grid-cols-4 gap-1 rounded-[28px] bg-card px-2 py-4 shadow-[0_8px_24px_rgba(90,60,20,0.08)]">
             {sections.map((s) => (
               <button
@@ -285,7 +287,7 @@ const Index = () => {
         </div>
       ) : (
         <>
-          <header className="sticky top-0 z-40 border-b bg-card/95 backdrop-blur">
+          <header className="sticky top-0 z-40 border-b bg-card/95 backdrop-blur top-safe">
             <div className="container mx-auto flex items-center justify-between gap-3 px-3 py-2 sm:px-4">
               <div className="flex items-center gap-2">
                 <Button variant="ghost" size="icon" onClick={() => setView("home")} aria-label={t('tabs.home')}>
@@ -302,7 +304,7 @@ const Index = () => {
             </div>
           </header>
 
-          <main className="container mx-auto px-3 py-4 pb-12 sm:px-4 sm:py-8 space-y-6">
+          <main className="container mx-auto px-3 py-4 pb-safe sm:px-4 sm:py-8 space-y-6">
             {view === "invoice" && <ImageUploadAnalysis onSuccess={fetchCosts} />}
             {view === "costs" && <CostsTable costs={costs} onUpdate={fetchCosts} />}
             {view === "budget" && <BudgetPage />}

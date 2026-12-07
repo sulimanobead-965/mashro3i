@@ -124,7 +124,7 @@ const Auth = () => {
     "h-14 w-full rounded-full bg-[#F2AE1C] text-base font-medium text-[#3B2A14] shadow-lg shadow-[#E0A020]/30 hover:bg-[#E8A20E]";
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center p-6 bg-[#FAF5EC] overflow-hidden" dir="rtl">
+    <div className="relative min-h-[100dvh] flex items-center justify-center p-6 pt-safe pb-safe bg-[#FAF5EC] overflow-hidden" dir="rtl">
       <div
         aria-hidden="true"
         className="absolute inset-0"

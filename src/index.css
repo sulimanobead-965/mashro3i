@@ -125,3 +125,16 @@ All colors MUST be HSL.
   }
   html { -webkit-text-size-adjust: 100%; }
 }
+
+@layer base {
+  /* App-like feel */
+  html, body { overscroll-behavior-y: none; }
+  body { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+  button, a, [role="tab"] { -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+  input, textarea, select { font-size: 16px; }
+}
+@layer utilities {
+  .pt-safe { padding-top: max(1.25rem, env(safe-area-inset-top)); }
+  .pb-safe { padding-bottom: max(2.5rem, env(safe-area-inset-bottom)); }
+  .top-safe { padding-top: env(safe-area-inset-top); }
+}
