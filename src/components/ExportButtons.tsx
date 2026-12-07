@@ -615,6 +615,22 @@ export const ExportButtons = ({ costs, obligations = [], assets = [], title = "�
         overdue: "متأخر",
       };
 
+      const shortDate = (d: string) => {
+        const x = new Date(d);
+        return isNaN(x.getTime()) ? d : `${x.getDate()}/${x.getMonth() + 1}/${x.getFullYear()}`;
+      };
+      const money = (v: number) => `${formatCurrency(v)}`;
+
+      const byCategory = Array.from(
+        data.costs.reduce((m, c) => {
+          const e = m.get(c.category) || { total: 0, count: 0 };
+          e.total += c.value; e.count += 1; m.set(c.category, e); return m;
+        }, new Map<string, { total: number; count: number }>())
+      ).sort((a, b) => b[1].total - a[1].total);
+
+      const stat = (label: string, value: string) => `
+        <div class="stat"><div class="stat-label">${label}</div><div class="stat-value">${value}</div></div>`;
+
       // Create a hidden container for HTML content
       const container = document.createElement('div');
       container.style.cssText = `
@@ -623,219 +639,148 @@ export const ExportButtons = ({ costs, obligations = [], assets = [], title = "�
         top: 0;
         width: 800px;
         background: white;
-        padding: 40px;
-        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        padding: 36px 40px;
         direction: rtl;
         text-align: right;
+        color: #2B2420;
       `;
-      
+
       container.innerHTML = `
         <style>
           @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;600;700&display=swap');
-          * { font-family: 'Noto Sans Arabic', 'Segoe UI', Tahoma, sans-serif !important; }
-          h1 { font-size: 28px; color: #1a1a1a; margin-bottom: 30px; font-weight: 700; }
-          h2 { font-size: 20px; color: #A8701A; margin: 25px 0 15px 0; font-weight: 600; border-bottom: 2px solid #A8701A; padding-bottom: 8px; }
-          .summary { background: #f8fafc; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
-          .summary p { margin: 5px 0; font-size: 14px; }
-          table { width: 100%; border-collapse: collapse; margin-bottom: 30px; }
-          th { background: #A8701A; color: white; padding: 12px 8px; font-size: 13px; font-weight: 600; }
-          td { padding: 10px 8px; font-size: 12px; border-bottom: 1px solid #e5e7eb; }
-          tr:nth-child(even) { background: #f9fafb; }
-          tr:last-child td { font-weight: 700; background: #e5e7eb; }
-          .total-row { font-weight: 700; background: #FBEFD5 !important; }
-          .obligations-header { background: #10b981 !important; }
-          .assets-header { background: #8b5cf6 !important; }
-          .footer { text-align: center; margin-top: 40px; font-size: 11px; color: #6b7280; }
+          * { font-family: 'Noto Sans Arabic', 'Segoe UI', Tahoma, sans-serif !important; box-sizing: border-box; }
+          .head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 14px; border-bottom: 1px solid #E7E1D8; }
+          .head h1 { margin: 0; font-size: 22px; font-weight: 700; }
+          .head p { margin: 4px 0 0; font-size: 12px; color: #8A8178; }
+          .stats { display: flex; gap: 10px; margin: 18px 0 6px; }
+          .stat { flex: 1; border: 1px solid #E7E1D8; border-radius: 10px; padding: 10px 12px; }
+          .stat-label { font-size: 11px; color: #8A8178; }
+          .stat-value { font-size: 17px; font-weight: 700; margin-top: 2px; direction: ltr; text-align: right; }
+          h2 { font-size: 14px; font-weight: 700; margin: 22px 0 8px; color: #2B2420; }
+          table { width: 100%; border-collapse: collapse; }
+          th { font-size: 11px; font-weight: 600; color: #8A8178; text-align: right; padding: 6px 6px; border-bottom: 1px solid #D9D2C7; }
+          td { font-size: 11.5px; padding: 6px 6px; border-bottom: 1px solid #F0EBE4; vertical-align: top; }
+          td.num, th.num { text-align: left; direction: ltr; white-space: nowrap; }
+          td.muted { color: #8A8178; white-space: nowrap; }
+          tr.total td { font-weight: 700; border-top: 1px solid #D9D2C7; border-bottom: none; padding-top: 8px; }
+          .bar { height: 6px; background: #F2EDE6; border-radius: 3px; overflow: hidden; }
+          .bar span { display: block; height: 100%; background: #C9A15A; }
+          .footer { margin-top: 24px; font-size: 10px; color: #A39A90; text-align: center; }
         </style>
-        
-        <div style="text-align: center; margin-bottom: 30px;">
-          <img src="${logoImage}" alt="شعار المشروع" style="max-width: 150px; height: auto; margin-bottom: 15px;" />
-          <h1 style="margin: 0; color: #A8701A; font-size: 32px;">${projectName}</h1>
-          <p style="margin: 10px 0 0 0; color: #6b7280; font-size: 16px;">تقرير المشروع</p>
-        </div>
-        
-        ${data.costs.length > 0 ? `
-          <h2>التكاليف</h2>
-          <div class="summary">
-            <p><strong>عدد البنود:</strong> ${data.costs.length}</p>
-            <p><strong>إجمالي التكاليف:</strong> ${formatCurrency(totalCost)} د.ك</p>
+
+        <div class="head">
+          <div>
+            <h1>${projectName}</h1>
+            <p>تقرير المشروع · ${shortDate(new Date().toISOString())}</p>
           </div>
+          <img src="${logoImage}" alt="" style="height: 56px; width: auto;" />
+        </div>
+
+        <div class="stats">
+          ${data.costs.length > 0 ? stat('إجمالي التكاليف', money(totalCost) + ' د.ك') + stat('عدد البنود', String(data.costs.length)) : ''}
+          ${data.obligations.length > 0 ? stat('المتبقي من الالتزامات', money(totalObligations - totalPaid) + ' د.ك') : ''}
+        </div>
+
+        ${byCategory.length > 0 ? `
+          <h2>ملخص حسب الفئة</h2>
           <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>البند</th>
-                <th>الفئة</th>
-                <th>القيمة</th>
-                <th>التاريخ</th>
-              </tr>
-            </thead>
+            <thead><tr><th>الفئة</th><th style="width: 34%"></th><th class="num">النسبة</th><th class="num">المبلغ (د.ك)</th></tr></thead>
+            <tbody>
+              ${byCategory.map(([name, v]) => {
+                const pct = totalCost > 0 ? (v.total / totalCost) * 100 : 0;
+                const barPct = byCategory[0][1].total > 0 ? (v.total / byCategory[0][1].total) * 100 : 0;
+                return `<tr><td>${name} <span style="color:#A39A90">(${v.count})</span></td><td style="padding-top:11px"><div class="bar"><span style="width:${barPct.toFixed(1)}%"></span></div></td><td class="num muted">${pct.toFixed(1)}%</td><td class="num">${money(v.total)}</td></tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        ` : ''}
+
+        ${data.costs.length > 0 ? `
+          <h2>تفاصيل التكاليف</h2>
+          <table>
+            <thead><tr><th style="width: 28px">#</th><th>البند</th><th>الفئة</th><th>التاريخ</th><th class="num">المبلغ (د.ك)</th></tr></thead>
             <tbody>
               ${data.costs.map((cost, index) => `
-                <tr>
-                  <td>${index + 1}</td>
-                  <td>${cost.name}</td>
-                  <td>${cost.category}</td>
-                  <td>${formatCurrency(cost.value)} د.ك</td>
-                  <td>${formatDate(cost.date)}</td>
-                </tr>
+                <tr><td class="muted">${index + 1}</td><td>${cost.name}</td><td class="muted">${cost.category}</td><td class="muted">${shortDate(cost.date)}</td><td class="num">${money(cost.value)}</td></tr>
               `).join('')}
-              <tr class="total-row">
-                <td></td>
-                <td>الإجمالي</td>
-                <td></td>
-                <td>${formatCurrency(totalCost)} د.ك</td>
-                <td></td>
-              </tr>
+              <tr class="total"><td></td><td>الإجمالي</td><td></td><td></td><td class="num">${money(totalCost)}</td></tr>
             </tbody>
           </table>
         ` : ''}
-        
+
         ${data.obligations.length > 0 ? `
           <h2>الالتزامات</h2>
-          <div class="summary">
-            <p><strong>إجمالي الالتزامات:</strong> ${formatCurrency(totalObligations)} د.ك</p>
-            <p><strong>المدفوع:</strong> ${formatCurrency(totalPaid)} د.ك</p>
-            <p><strong>المتبقي:</strong> ${formatCurrency(totalObligations - totalPaid)} د.ك</p>
-          </div>
           <table>
-            <thead>
-              <tr class="obligations-header">
-                <th>#</th>
-                <th>الوصف</th>
-                <th>الفئة</th>
-                <th>المبلغ</th>
-                <th>المدفوع</th>
-                <th>المتبقي</th>
-                <th>الحالة</th>
-              </tr>
-            </thead>
+            <thead><tr><th style="width: 28px">#</th><th>الوصف</th><th>الحالة</th><th class="num">المبلغ</th><th class="num">المدفوع</th><th class="num">المتبقي</th></tr></thead>
             <tbody>
               ${data.obligations.map((o, index) => `
-                <tr>
-                  <td>${index + 1}</td>
-                  <td>${o.description}</td>
-                  <td>${o.category}</td>
-                  <td>${formatCurrency(o.amount)} د.ك</td>
-                  <td>${formatCurrency(o.paid_amount || 0)} د.ك</td>
-                  <td>${formatCurrency(o.amount - (o.paid_amount || 0))} د.ك</td>
-                  <td>${statusesAr[getObligationStatus(o)]}</td>
-                </tr>
+                <tr><td class="muted">${index + 1}</td><td>${o.description}<div style="font-size:10px;color:#A39A90">${o.category}${o.due_date ? ' · ' + shortDate(o.due_date) : ''}</div></td><td class="muted">${statusesAr[getObligationStatus(o)]}</td><td class="num">${money(o.amount)}</td><td class="num">${money(o.paid_amount || 0)}</td><td class="num">${money(o.amount - (o.paid_amount || 0))}</td></tr>
               `).join('')}
-              <tr class="total-row">
-                <td></td>
-                <td>الإجمالي</td>
-                <td></td>
-                <td>${formatCurrency(totalObligations)} د.ك</td>
-                <td>${formatCurrency(totalPaid)} د.ك</td>
-                <td>${formatCurrency(totalObligations - totalPaid)} د.ك</td>
-                <td></td>
-              </tr>
+              <tr class="total"><td></td><td>الإجمالي</td><td></td><td class="num">${money(totalObligations)}</td><td class="num">${money(totalPaid)}</td><td class="num">${money(totalObligations - totalPaid)}</td></tr>
             </tbody>
           </table>
         ` : ''}
-        
-        ${data.assets.length > 0 ? `
-          <h2>الأصول</h2>
-          <div class="summary">
-            <p><strong>إجمالي قيمة الأصول:</strong> ${formatCurrency(totalAssets)} د.ك</p>
-            <p><strong>عدد الأصول:</strong> ${data.assets.length}</p>
-          </div>
-          <table>
-            <thead>
-              <tr class="assets-header">
-                <th>#</th>
-                <th>الاسم</th>
-                <th>النوع</th>
-                <th>القيمة</th>
-                <th>تاريخ الشراء</th>
-                <th>ملاحظات</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${data.assets.map((asset, index) => `
-                <tr>
-                  <td>${index + 1}</td>
-                  <td>${asset.name}</td>
-                  <td>${asset.type}</td>
-                  <td>${formatCurrency(asset.value)} د.ك</td>
-                  <td>${asset.purchase_date || '-'}</td>
-                  <td>${asset.notes || '-'}</td>
-                </tr>
-              `).join('')}
-              <tr class="total-row">
-                <td></td>
-                <td>الإجمالي</td>
-                <td></td>
-                <td>${formatCurrency(totalAssets)} د.ك</td>
-                <td></td>
-                <td></td>
-              </tr>
-            </tbody>
-          </table>
-        ` : ''}
-        
-        <div class="footer">
-          تم إنشاء هذا التقرير بتاريخ ${formatDate(new Date().toISOString())}
-        </div>
+
+        <div class="footer">مشروعي · ${shortDate(new Date().toISOString())}</div>
       `;
-      
+
       document.body.appendChild(container);
-      
-      // Wait for fonts to load
+
+      // Wait for fonts and the logo to load
       await document.fonts.ready;
       await new Promise(resolve => setTimeout(resolve, 500));
-      
-      // Use html2canvas to capture the HTML
+
+      // Row bottoms (in CSS px from the container top) so pages break between rows
+      const containerTop = container.getBoundingClientRect().top;
+      const breakPoints = Array.from(container.querySelectorAll('tr, h2, .stats, .head'))
+        .map((el) => (el as HTMLElement).getBoundingClientRect().bottom - containerTop)
+        .sort((a, b) => a - b);
+
       const html2canvas = (await import('html2canvas')).default;
+      const scale = 2;
       const canvas = await html2canvas(container, {
-        scale: 2,
+        scale,
         useCORS: true,
         allowTaint: true,
         backgroundColor: '#ffffff',
       });
-      
+
       document.body.removeChild(container);
-      
-      // Create PDF from canvas
-      const imgData = canvas.toDataURL('image/png');
+
       const pdf = new jsPDF('p', 'mm', 'a4');
       const pdfWidth = pdf.internal.pageSize.getWidth();
       const pdfHeight = pdf.internal.pageSize.getHeight();
+      const margin = 8;
       const imgWidth = canvas.width;
       const imgHeight = canvas.height;
-      const ratio = Math.min(pdfWidth / imgWidth, pdfHeight / imgHeight);
-      const imgX = (pdfWidth - imgWidth * ratio) / 2;
-      
-      // Calculate how many pages we need
-      const scaledHeight = imgHeight * ratio * (pdfWidth / (imgWidth * ratio));
-      const pageHeight = pdfHeight - 20; // margin
-      const totalPages = Math.ceil((imgHeight * (pdfWidth - 20) / imgWidth) / pageHeight);
-      
-      if (totalPages === 1) {
-        pdf.addImage(imgData, 'PNG', 10, 10, pdfWidth - 20, (imgHeight * (pdfWidth - 20)) / imgWidth);
-      } else {
-        // Multi-page handling
-        let heightLeft = imgHeight;
-        let position = 0;
-        const pageImgHeight = pageHeight * imgWidth / (pdfWidth - 20);
-        
-        while (heightLeft > 0) {
-          const canvasPage = document.createElement('canvas');
-          canvasPage.width = imgWidth;
-          canvasPage.height = Math.min(pageImgHeight, heightLeft);
-          const ctx = canvasPage.getContext('2d');
-          ctx?.drawImage(canvas, 0, position, imgWidth, canvasPage.height, 0, 0, imgWidth, canvasPage.height);
-          
-          const pageData = canvasPage.toDataURL('image/png');
-          if (position > 0) pdf.addPage();
-          pdf.addImage(pageData, 'PNG', 10, 10, pdfWidth - 20, (canvasPage.height * (pdfWidth - 20)) / imgWidth);
-          
-          heightLeft -= pageImgHeight;
-          position += pageImgHeight;
+      const pxPerMm = imgWidth / (pdfWidth - margin * 2);
+      const pageImgHeight = (pdfHeight - margin * 2) * pxPerMm;
+      const breaks = breakPoints.map((b) => b * scale);
+
+      let position = 0;
+      let first = true;
+      while (position < imgHeight - 1) {
+        let end = Math.min(position + pageImgHeight, imgHeight);
+        if (end < imgHeight) {
+          const candidates = breaks.filter((b) => b > position + pageImgHeight * 0.5 && b <= end);
+          if (candidates.length) end = candidates[candidates.length - 1];
         }
+        const sliceHeight = Math.max(1, Math.round(end - position));
+        const pageCanvas = document.createElement('canvas');
+        pageCanvas.width = imgWidth;
+        pageCanvas.height = sliceHeight;
+        const ctx = pageCanvas.getContext('2d');
+        if (ctx) {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, imgWidth, sliceHeight);
+          ctx.drawImage(canvas, 0, position, imgWidth, sliceHeight, 0, 0, imgWidth, sliceHeight);
+        }
+        if (!first) pdf.addPage();
+        pdf.addImage(pageCanvas.toDataURL('image/jpeg', 0.92), 'JPEG', margin, margin, pdfWidth - margin * 2, sliceHeight / pxPerMm);
+        first = false;
+        position = end;
       }
-      
+
       pdf.save(`${title}-${new Date().toISOString().split('T')[0]}.pdf`);
       toast.success("تم تصدير البيانات إلى PDF بنجاح");
     } catch (error) {
