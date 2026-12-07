@@ -120,24 +120,24 @@ const Auth = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4" dir="rtl" style={{
-      background: `linear-gradient(135deg, rgba(248,249,255,0.45) 0%, rgba(232,237,255,0.2) 50%, rgba(107,127,227,0.45) 100%), url(${import.meta.env.BASE_URL}cover.jpg) 65% center / cover no-repeat, #e8edff`,
+      background: `linear-gradient(135deg, rgba(248,249,255,0.45) 0%, rgba(220,232,255,0.2) 50%, rgba(11,46,107,0.45) 100%), url(${import.meta.env.BASE_URL}cover.jpg) 65% center / cover no-repeat, #e8edff`,
     }}>
       <Card className="w-full max-w-md shadow-2xl border-0" style={{ backgroundColor: "white" }}>
         <CardHeader className="text-center pb-2">
           <img src={logo} alt="MASHRO3I" className="h-48 mx-auto mb-2" />
-          <CardDescription style={{ color: "#6B7FE3" }}>نظام إدارة المشاريع والتكاليف</CardDescription>
+          <CardDescription style={{ color: "#1E5FD9" }}>نظام إدارة المشاريع والتكاليف</CardDescription>
         </CardHeader>
         <CardContent>
           <Tabs defaultValue="signin" className="w-full">
-            <TabsList className="grid w-full grid-cols-2" style={{ backgroundColor: "#eef0ff" }}>
-              <TabsTrigger value="signin" className="data-[state=active]:text-white" style={{ color: "#6B7FE3" }} data-state-active-bg="#6B7FE3">تسجيل الدخول</TabsTrigger>
-              <TabsTrigger value="signup" className="data-[state=active]:text-white" style={{ color: "#6B7FE3" }}>إنشاء حساب</TabsTrigger>
+            <TabsList className="grid w-full grid-cols-2" style={{ backgroundColor: "#E8F0FF" }}>
+              <TabsTrigger value="signin" className="data-[state=active]:text-white" style={{ color: "#1E5FD9" }} data-state-active-bg="#1E5FD9">تسجيل الدخول</TabsTrigger>
+              <TabsTrigger value="signup" className="data-[state=active]:text-white" style={{ color: "#1E5FD9" }}>إنشاء حساب</TabsTrigger>
             </TabsList>
 
             <TabsContent value="signin">
               <form onSubmit={handleSignIn} className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="signin-phone" style={{ color: "#5a6bd6" }}>رقم الهاتف</Label>
+                  <Label htmlFor="signin-phone" style={{ color: "#163F8F" }}>رقم الهاتف</Label>
                   <Input
                     id="signin-phone"
                     type="text"
@@ -147,11 +147,11 @@ const Auth = () => {
                     required
                     dir="ltr"
                     className="focus:ring-2"
-                    style={{ backgroundColor: "#f8f9ff", color: "#333", borderColor: "#c5ccf7" }}
+                    style={{ backgroundColor: "#F5F8FF", color: "#333", borderColor: "#BFD3F7" }}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="signin-password" style={{ color: "#5a6bd6" }}>كلمة المرور</Label>
+                  <Label htmlFor="signin-password" style={{ color: "#163F8F" }}>كلمة المرور</Label>
                   <Input
                     id="signin-password"
                     type="password"
@@ -161,10 +161,10 @@ const Auth = () => {
                     required
                     dir="ltr"
                     className="focus:ring-2"
-                    style={{ backgroundColor: "#f8f9ff", color: "#333", borderColor: "#c5ccf7" }}
+                    style={{ backgroundColor: "#F5F8FF", color: "#333", borderColor: "#BFD3F7" }}
                   />
                 </div>
-                <Button type="submit" className="w-full text-white hover:opacity-90" disabled={loading} style={{ backgroundColor: "#6B7FE3" }}>
+                <Button type="submit" className="w-full text-white hover:opacity-90" disabled={loading} style={{ backgroundColor: "#1E5FD9" }}>
                   {loading ? "جاري تسجيل الدخول..." : "تسجيل الدخول"}
                 </Button>
               </form>
@@ -173,7 +173,7 @@ const Auth = () => {
             <TabsContent value="signup">
               <form onSubmit={handleSignUp} className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="signup-username" style={{ color: "#5a6bd6" }}>اسم المستخدم</Label>
+                  <Label htmlFor="signup-username" style={{ color: "#163F8F" }}>اسم المستخدم</Label>
                   <Input
                     id="signup-username"
                     type="text"
@@ -183,11 +183,11 @@ const Auth = () => {
                     required
                     dir="rtl"
                     className="focus:ring-2"
-                    style={{ backgroundColor: "#f8f9ff", color: "#333", borderColor: "#c5ccf7" }}
+                    style={{ backgroundColor: "#F5F8FF", color: "#333", borderColor: "#BFD3F7" }}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="signup-phone" style={{ color: "#5a6bd6" }}>رقم الهاتف</Label>
+                  <Label htmlFor="signup-phone" style={{ color: "#163F8F" }}>رقم الهاتف</Label>
                   <Input
                     id="signup-phone"
                     type="text"
@@ -197,11 +197,11 @@ const Auth = () => {
                     required
                     dir="ltr"
                     className="focus:ring-2"
-                    style={{ backgroundColor: "#f8f9ff", color: "#333", borderColor: "#c5ccf7" }}
+                    style={{ backgroundColor: "#F5F8FF", color: "#333", borderColor: "#BFD3F7" }}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="signup-password" style={{ color: "#5a6bd6" }}>كلمة المرور</Label>
+                  <Label htmlFor="signup-password" style={{ color: "#163F8F" }}>كلمة المرور</Label>
                   <Input
                     id="signup-password"
                     type="password"
@@ -211,10 +211,10 @@ const Auth = () => {
                     required
                     dir="ltr"
                     className="focus:ring-2"
-                    style={{ backgroundColor: "#f8f9ff", color: "#333", borderColor: "#c5ccf7" }}
+                    style={{ backgroundColor: "#F5F8FF", color: "#333", borderColor: "#BFD3F7" }}
                   />
                 </div>
-                <Button type="submit" className="w-full text-white hover:opacity-90" disabled={loading} style={{ backgroundColor: "#6B7FE3" }}>
+                <Button type="submit" className="w-full text-white hover:opacity-90" disabled={loading} style={{ backgroundColor: "#1E5FD9" }}>
                   {loading ? "جاري إنشاء الحساب..." : "إنشاء حساب جديد"}
                 </Button>
               </form>
