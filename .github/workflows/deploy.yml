@@ -21,9 +21,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: deploy
-        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != '' && env.ENC_KEY != ''
+        if: env.CLOUDFLARE_API_TOKEN != ''
         working-directory: worker
         run: |
+          # Only the API token is required. The account is picked automatically,
+          # and the link key is derived from the token unless MCP_ENC_KEY is set.
+          [ -z "$CLOUDFLARE_ACCOUNT_ID" ] && unset CLOUDFLARE_ACCOUNT_ID
+          [ -z "$ENC_KEY" ] && ENC_KEY=$(printf 'mashro3i-mcp:%s' "$CLOUDFLARE_API_TOKEN" | sha256sum | cut -d' ' -f1)
           npm install --no-audit --no-fund
           npx wrangler deploy | tee deploy.log
           echo "$ENC_KEY" | npx wrangler secret put ENC_KEY
