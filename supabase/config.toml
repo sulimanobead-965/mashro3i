@@ -1,1 +1,4 @@
 project_id = "plfmtvgpjesfkeaoggvi"
+
+[functions.mashro3i-mcp]
+verify_jwt = false

@@ -1,15 +1,16 @@
 /**
- * Mashro3i connector for Claude (remote MCP server on Cloudflare Workers).
+ * Mashro3i connector for Claude (remote MCP server, Supabase Edge Function).
  *
- * - POST /link            { email, password } -> { url }   (called from the app's Settings page)
- * - POST /mcp/<token>     MCP Streamable HTTP (JSON responses, stateless)
+ * - POST /functions/v1/mashro3i-mcp/link          { email, password } -> { url }
+ * - POST /functions/v1/mashro3i-mcp/mcp/<token>   MCP Streamable HTTP (JSON, stateless)
  *
- * The token is the user's sign-in, encrypted with ENC_KEY (AES-GCM). Only this
- * worker can read it. Every request signs in as that user, so Supabase row-level
- * security keeps each user to their own data. Changing the password revokes the link.
+ * The token is the user's sign-in, encrypted (AES-GCM) with a key derived from the
+ * project's service role key. Only this function can read it. Each request signs in
+ * as that user, so row-level security keeps every user to their own data.
+ * Changing the password revokes the link. Deploy with verify_jwt = false.
  */
 
-export interface Env {
+interface Env {
   SUPABASE_URL: string;
   SUPABASE_ANON_KEY: string;
   ENC_KEY: string;
@@ -41,7 +42,7 @@ async function aesKey(secret: string): Promise<CryptoKey> {
   const hash = await crypto.subtle.digest("SHA-256", enc.encode(secret));
   return crypto.subtle.importKey("raw", hash, "AES-GCM", false, ["encrypt", "decrypt"]);
 }
-export async function sealToken(secret: string, data: { e: string; p: string }): Promise<string> {
+async function sealToken(secret: string, data: { e: string; p: string }): Promise<string> {
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const ct = new Uint8Array(
     await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await aesKey(secret), enc.encode(JSON.stringify(data))),
@@ -51,7 +52,7 @@ export async function sealToken(secret: string, data: { e: string; p: string }):
   out.set(ct, iv.length);
   return b64url(out);
 }
-export async function openToken(secret: string, token: string): Promise<{ e: string; p: string } | null> {
+async function openToken(secret: string, token: string): Promise<{ e: string; p: string } | null> {
   try {
     const raw = fromB64url(token);
     const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: raw.slice(0, 12) }, await aesKey(secret), raw.slice(12));
@@ -431,22 +432,36 @@ async function handleRpc(env: Env, token: string, msg: any): Promise<any | null>
 
 // ---------- HTTP ----------
 function cors(env: Env, req: Request): Record<string, string> {
-  const origin = req.headers.get("Origin") || "";
-  const allowed = (env.ALLOWED_ORIGINS || "").split(",").map((s) => s.trim()).filter(Boolean);
-  const ok = allowed.includes(origin);
-  return ok
-    ? { "Access-Control-Allow-Origin": origin, "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type", Vary: "Origin" }
-    : {};
+  return {
+    "Access-Control-Allow-Origin": req.headers.get("Origin") || "*",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    Vary: "Origin",
+  };
 }
 const json = (data: any, status = 200, headers: Record<string, string> = {}) =>
   new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json", ...headers } });
 
-export default {
-  async fetch(req: Request, env: Env): Promise<Response> {
-    const url = new URL(req.url);
-    const parts = url.pathname.split("/").filter(Boolean);
+const ENV_PROMISE = (async (): Promise<Env> => {
+  const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+  const digest = await crypto.subtle.digest("SHA-256", enc.encode("mashro3i-mcp-link:" + service));
+  return {
+    SUPABASE_URL: Deno.env.get("SUPABASE_URL") ?? "",
+    SUPABASE_ANON_KEY: Deno.env.get("SUPABASE_ANON_KEY") || Deno.env.get("SUPABASE_PUBLISHABLE_KEY") || "",
+    ENC_KEY: b64url(new Uint8Array(digest)),
+  };
+})();
 
-    if (url.pathname === "/" || url.pathname === "/health") return json({ ok: true, name: SERVER_INFO.name });
+Deno.serve(async (req: Request): Promise<Response> => {
+  const env = await ENV_PROMISE;
+  {
+    const url = new URL(req.url);
+    const all = url.pathname.split("/").filter(Boolean);
+    const at = all.indexOf("mashro3i-mcp");
+    const parts = at >= 0 ? all.slice(at + 1) : all;
+    const publicBase = `${env.SUPABASE_URL}/functions/v1/mashro3i-mcp`;
+
+    if (parts.length === 0 || parts[0] === "health") return json({ ok: true, name: SERVER_INFO.name });
 
     if (parts[0] === "link") {
       const h = cors(env, req);
@@ -460,7 +475,7 @@ export default {
         return json({ error: "كلمة المرور غير صحيحة" }, 401, h);
       }
       const token = await sealToken(env.ENC_KEY, { e: String(body.email), p: String(body.password) });
-      return json({ url: `${url.origin}/mcp/${token}` }, 200, h);
+      return json({ url: `${publicBase}/mcp/${token}` }, 200, h);
     }
 
     if (parts[0] === "mcp" && parts[1]) {
@@ -485,5 +500,5 @@ export default {
     }
 
     return json({ error: "not found" }, 404);
-  },
-};
+  }
+});

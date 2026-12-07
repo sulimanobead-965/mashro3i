@@ -1,3 +1,0 @@
-{ "name": "mashro3i-mcp", "private": true, "type": "module",
-  "scripts": { "deploy": "wrangler deploy", "dev": "wrangler dev" },
-  "devDependencies": { "wrangler": "^4.0.0" } }
