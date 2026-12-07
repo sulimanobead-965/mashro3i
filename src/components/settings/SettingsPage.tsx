@@ -4,7 +4,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Plus, Trash2, Palette, List, Save, Pencil, Check, X, KeyRound } from "lucide-react";
+import { Plus, Trash2, Palette, List, Save, Pencil, Check, X, KeyRound, Sparkles } from "lucide-react";
+import ClaudeConnect from "./ClaudeConnect";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -196,7 +197,7 @@ export const SettingsPage = () => {
   return (
     <div className="space-y-6">
       <Tabs defaultValue="categories" className="w-full">
-        <TabsList className="grid w-full max-w-md grid-cols-3">
+        <TabsList className="grid w-full max-w-lg grid-cols-4">
           <TabsTrigger value="categories" className="gap-2">
             <List className="h-4 w-4" />
             {t('settings.categories')}
@@ -209,7 +210,15 @@ export const SettingsPage = () => {
             <KeyRound className="h-4 w-4" />
             {t('settings.account')}
           </TabsTrigger>
+          <TabsTrigger value="claude" className="gap-2">
+            <Sparkles className="h-4 w-4" />
+            Claude
+          </TabsTrigger>
         </TabsList>
+
+        <TabsContent value="claude" className="space-y-4 mt-6">
+          <ClaudeConnect />
+        </TabsContent>
 
         <TabsContent value="account" className="space-y-4 mt-6">
           <Card>

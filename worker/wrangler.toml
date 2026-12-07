@@ -1,0 +1,10 @@
+name = "mashro3i-mcp"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[vars]
+SUPABASE_URL = "https://plfmtvgpjesfkeaoggvi.supabase.co"
+SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBsZm10dmdwamVzZmtlYW9nZ3ZpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjMxODUwNjQsImV4cCI6MjA3ODc2MTA2NH0.x6eZKt2QsLL2PGxnALZOnp9-IIMqiLsmt90X5k8hoyw"
+ALLOWED_ORIGINS = "https://sulimanobead-965.github.io,http://127.0.0.1:4173,http://localhost:8080"
+# ENC_KEY is a secret: set by the GitHub workflow (wrangler secret)

@@ -1,4 +1,4 @@
-name: Deploy to GitHub Pages
+name: Deploy
 
 on:
   push:
@@ -9,7 +9,31 @@ permissions:
   contents: write
 
 jobs:
-  deploy:
+  worker:
+    name: Claude connector (Cloudflare Worker)
+    runs-on: ubuntu-latest
+    outputs:
+      url: ${{ steps.deploy.outputs.url }}
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      ENC_KEY: ${{ secrets.MCP_ENC_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: deploy
+        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != '' && env.ENC_KEY != ''
+        working-directory: worker
+        run: |
+          npm install --no-audit --no-fund
+          npx wrangler deploy | tee deploy.log
+          echo "$ENC_KEY" | npx wrangler secret put ENC_KEY
+          url=$(grep -oE 'https://[a-zA-Z0-9.-]+\.workers\.dev' deploy.log | head -1)
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+  pages:
+    name: Website (GitHub Pages)
+    needs: worker
+    if: always()
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -21,6 +45,7 @@ jobs:
       - run: npm run build
         env:
           GITHUB_PAGES: "true"
+          VITE_MCP_URL: ${{ needs.worker.outputs.url }}
       - run: cp dist/index.html dist/404.html
       - uses: peaceiris/actions-gh-pages@v4
         with:
