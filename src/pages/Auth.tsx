@@ -119,8 +119,10 @@ const Auth = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4" dir="rtl" style={{ background: "linear-gradient(135deg, #f8f9ff 0%, #e8edff 50%, #6B7FE3 100%)" }}>
-      <Card className="w-full max-w-md shadow-xl border-0" style={{ backgroundColor: "white" }}>
+    <div className="min-h-screen flex items-center justify-center p-4" dir="rtl" style={{
+      background: `linear-gradient(135deg, rgba(248,249,255,0.45) 0%, rgba(232,237,255,0.2) 50%, rgba(107,127,227,0.45) 100%), url(${import.meta.env.BASE_URL}cover.jpg) 65% center / cover no-repeat, #e8edff`,
+    }}>
+      <Card className="w-full max-w-md shadow-2xl border-0" style={{ backgroundColor: "white" }}>
         <CardHeader className="text-center pb-2">
           <img src={logo} alt="MASHRO3I" className="h-48 mx-auto mb-2" />
           <CardDescription style={{ color: "#6B7FE3" }}>نظام إدارة المشاريع والتكاليف</CardDescription>
