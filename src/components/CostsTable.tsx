@@ -74,6 +74,7 @@ export const CostsTable = ({ costs, onUpdate }: CostsTableProps) => {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [showCategoryDialog, setShowCategoryDialog] = useState(false);
   const [pendingCategory, setPendingCategory] = useState<string>("");
+  const [showFilters, setShowFilters] = useState(false);
 
   const defaultCategories = useCategoryNames();
 
@@ -100,6 +101,13 @@ export const CostsTable = ({ costs, onUpdate }: CostsTableProps) => {
   });
 
   const categories = Array.from(new Set(costs.map(c => c.category)));
+  const activeFilterCount = [
+    categoryFilter && categoryFilter !== "all",
+    startDate,
+    endDate,
+    minValue,
+    maxValue,
+  ].filter(Boolean).length;
 
   const handleDelete = async (id: string) => {
     const { error } = await supabase
@@ -435,184 +443,141 @@ export const CostsTable = ({ costs, onUpdate }: CostsTableProps) => {
           </div>
         </div>
 
-        <div className="space-y-4 mt-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="search" className="flex items-center gap-2">
-                <Search className="h-4 w-4" />
-                {t('costs.search')}
-              </Label>
+        <div className="mt-4 space-y-3">
+          <div className="flex gap-2">
+            <div className="relative flex-1">
+              <Search className="pointer-events-none absolute top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" style={{ [dir === 'rtl' ? 'right' : 'left']: 14 }} aria-hidden="true" />
               <Input
                 id="search"
+                aria-label={t('costs.search')}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder={t('costs.search.placeholder')}
-                dir={dir}
+                className={`h-11 rounded-full ${dir === 'rtl' ? 'pr-10' : 'pl-10'}`}
               />
             </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="category-filter" className="flex items-center gap-2">
-                <Filter className="h-4 w-4" />
-                {t('costs.category')}
-              </Label>
-              <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-                <SelectTrigger id="category-filter" dir={dir}>
-                  <SelectValue placeholder={t('costs.allCategories')} />
-                </SelectTrigger>
-                <SelectContent dir={dir}>
-                  <SelectItem value="all">{t('costs.allCategories')}</SelectItem>
-                  {categories.map((cat) => (
-                    <SelectItem key={cat} value={cat}>{cat}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="start-date">{t('costs.fromDate')}</Label>
-              <Input
-                id="start-date"
-                type="date"
-                value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="end-date">{t('costs.toDate')}</Label>
-              <Input
-                id="end-date"
-                type="date"
-                value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
-              />
-            </div>
+            <Button
+              type="button"
+              variant={showFilters || activeFilterCount > 0 ? "default" : "outline"}
+              className="h-11 shrink-0 gap-2 rounded-full px-4"
+              onClick={() => setShowFilters(!showFilters)}
+              aria-expanded={showFilters}
+            >
+              <Filter className="h-4 w-4" />
+              {t('costs.filters')}
+              {activeFilterCount > 0 && <span className="rounded-full bg-background/80 px-1.5 text-xs text-foreground">{activeFilterCount}</span>}
+            </Button>
           </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="min-value">{t('costs.minValue')}</Label>
-              <Input
-                id="min-value"
-                type="number"
-                value={minValue}
-                onChange={(e) => setMinValue(e.target.value)}
-                placeholder="0.00"
-                dir="ltr"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="max-value">{t('costs.maxValue')}</Label>
-              <Input
-                id="max-value"
-                type="number"
-                value={maxValue}
-                onChange={(e) => setMaxValue(e.target.value)}
-                placeholder="0.00"
-                dir="ltr"
-              />
-            </div>
-
-            <div className="flex items-end">
-              <Button onClick={clearFilters} variant="outline" className="w-full">
-                {t('costs.clearFilters')}
-              </Button>
-            </div>
-
-            <div className="flex items-end">
-              <Button
-                onClick={handleExportFilteredPDF}
-                variant="default"
-                className="w-full gap-2"
-                disabled={filteredCosts.length === 0}
-              >
+          {showFilters && (
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 rounded-2xl border bg-muted/30 p-3">
+              <div className="col-span-2 space-y-1">
+                <Label htmlFor="category-filter" className="text-xs text-muted-foreground">{t('costs.category')}</Label>
+                <Select value={categoryFilter || "all"} onValueChange={setCategoryFilter}>
+                  <SelectTrigger id="category-filter" className="h-11" dir={dir}>
+                    <SelectValue placeholder={t('costs.allCategories')} />
+                  </SelectTrigger>
+                  <SelectContent dir={dir}>
+                    <SelectItem value="all">{t('costs.allCategories')}</SelectItem>
+                    {categories.map((cat) => (
+                      <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="min-w-0 space-y-1">
+                <Label htmlFor="start-date" className="text-xs text-muted-foreground">{t('costs.fromDate')}</Label>
+                <Input id="start-date" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="h-11" />
+              </div>
+              <div className="min-w-0 space-y-1">
+                <Label htmlFor="end-date" className="text-xs text-muted-foreground">{t('costs.toDate')}</Label>
+                <Input id="end-date" type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className="h-11" />
+              </div>
+              <div className="min-w-0 space-y-1">
+                <Label htmlFor="min-value" className="text-xs text-muted-foreground">{t('costs.minValue')}</Label>
+                <Input id="min-value" type="number" inputMode="decimal" value={minValue} onChange={(e) => setMinValue(e.target.value)} placeholder="0" className="h-11" />
+              </div>
+              <div className="min-w-0 space-y-1">
+                <Label htmlFor="max-value" className="text-xs text-muted-foreground">{t('costs.maxValue')}</Label>
+                <Input id="max-value" type="number" inputMode="decimal" value={maxValue} onChange={(e) => setMaxValue(e.target.value)} placeholder="0" className="h-11" />
+              </div>
+              <Button onClick={clearFilters} variant="outline" className="h-11 rounded-full">{t('costs.clearFilters')}</Button>
+              <Button onClick={handleExportFilteredPDF} className="h-11 gap-2 rounded-full" disabled={filteredCosts.length === 0}>
                 <FileText className="h-4 w-4" />
-                تصدير النتائج PDF
+                PDF
               </Button>
             </div>
-          </div>
+          )}
         </div>
       </CardHeader>
       <CardContent>
-        <div className="rounded-md border">
-          <Table dir={dir}>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="text-center w-12">
-                  <Checkbox
-                    checked={filteredCosts.length > 0 && selectedIds.length === filteredCosts.length}
-                    onCheckedChange={toggleSelectAll}
-                  />
-                </TableHead>
-                <TableHead className={`${dir === 'rtl' ? 'text-right' : 'text-left'} font-semibold`}>{t('costs.item')}</TableHead>
-                <TableHead className={`${dir === 'rtl' ? 'text-right' : 'text-left'} font-semibold`}>{t('costs.value')}</TableHead>
-                <TableHead className={`${dir === 'rtl' ? 'text-right' : 'text-left'} font-semibold`}>{t('costs.date')}</TableHead>
-                <TableHead className={`${dir === 'rtl' ? 'text-right' : 'text-left'} font-semibold`}>{t('costs.category')}</TableHead>
-                <TableHead className={`${dir === 'rtl' ? 'text-right' : 'text-left'} font-semibold`}>{t('costs.actions')}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filteredCosts.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={6} className="text-center text-muted-foreground">
-                    {t('costs.noData')}
-                  </TableCell>
-                </TableRow>
-              ) : (
-                filteredCosts.map((cost) => (
-                  <TableRow key={cost.id} className={selectedIds.includes(cost.id) ? "bg-muted/50" : ""}>
-                    <TableCell className="text-center">
-                      <Checkbox
-                        checked={selectedIds.includes(cost.id)}
-                        onCheckedChange={() => toggleSelect(cost.id)}
-                      />
-                    </TableCell>
-                    <TableCell className={`${dir === 'rtl' ? 'text-right' : 'text-left'} font-medium`}>{highlightSearch(cost.name)}</TableCell>
-                    <TableCell className={dir === 'rtl' ? 'text-right' : 'text-left'} dir="ltr">{formatCurrency(cost.value)} KWD</TableCell>
-                    <TableCell className={dir === 'rtl' ? 'text-right' : 'text-left'}>{formatDate(cost.date)}</TableCell>
-                    <TableCell className={dir === 'rtl' ? 'text-right' : 'text-left'}>{highlightSearch(cost.category)}</TableCell>
-                    <TableCell className={dir === 'rtl' ? 'text-right' : 'text-left'}>
-                      <div className={`flex gap-2 ${dir === 'rtl' ? 'justify-end' : 'justify-start'}`}>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => handleEdit(cost)}
-                        >
-                          <Pencil className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          variant="destructive"
-                          size="sm"
-                          onClick={() => handleDelete(cost.id)}
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </div>
-        <div className="mt-6 p-4 bg-muted/50 rounded-lg" dir={dir}>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
-            <div>
-              <span className="font-semibold">{t('costs.displayedItems')}: </span>
-              <span dir="ltr">{filteredCosts.length}</span>
-            </div>
-            <div>
-              <span className="font-semibold">{t('costs.totalItems')}: </span>
-              <span dir="ltr">{costs.length}</span>
-            </div>
-            <div>
-              <span className="font-semibold">{t('costs.grandTotal')}: </span>
-              <span dir="ltr">{formatCurrency(filteredCosts.reduce((sum, cost) => sum + cost.value, 0))} KWD</span>
-            </div>
+        <div className="mb-4 grid grid-cols-3 gap-2">
+          <div className="flex flex-col gap-1 rounded-2xl bg-muted/50 p-3">
+            <span className="text-xs text-muted-foreground">{t('costs.displayedItems')}</span>
+            <span className="text-lg font-bold">{filteredCosts.length}</span>
+          </div>
+          <div className="flex flex-col gap-1 rounded-2xl bg-muted/50 p-3">
+            <span className="text-xs text-muted-foreground">{t('costs.totalItems')}</span>
+            <span className="text-lg font-bold">{costs.length}</span>
+          </div>
+          <div className="flex flex-col gap-1 rounded-2xl bg-accent p-3">
+            <span className="text-xs text-muted-foreground">{t('costs.grandTotal')}</span>
+            <span className="whitespace-nowrap text-base font-bold leading-tight sm:text-lg" dir="ltr" style={{ textAlign: dir === 'rtl' ? 'right' : 'left' }}>{formatCurrency(filteredCosts.reduce((sum, cost) => sum + cost.value, 0))}</span>
           </div>
         </div>
+
+        {filteredCosts.length > 0 && (
+          <label className="mb-3 flex w-fit cursor-pointer items-center gap-2 text-sm text-muted-foreground">
+            <Checkbox
+              checked={filteredCosts.length > 0 && selectedIds.length === filteredCosts.length}
+              onCheckedChange={toggleSelectAll}
+            />
+            {t('costs.selectAll')}
+          </label>
+        )}
+
+        {filteredCosts.length === 0 ? (
+          <p className="rounded-2xl border bg-muted/30 p-8 text-center text-muted-foreground">{t('costs.noData')}</p>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+            {filteredCosts.map((cost) => {
+              const selected = selectedIds.includes(cost.id);
+              return (
+                <div
+                  key={cost.id}
+                  className={`flex flex-col gap-2.5 rounded-2xl border p-3.5 shadow-sm transition-colors ${selected ? "border-primary bg-accent/60" : "bg-card"}`}
+                >
+                  <div className="flex items-start gap-3">
+                    <Checkbox
+                      checked={selected}
+                      onCheckedChange={() => toggleSelect(cost.id)}
+                      aria-label={cost.name}
+                      className="mt-1"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="break-words font-semibold leading-snug text-foreground">{highlightSearch(cost.name)}</p>
+                      <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                        <span className="rounded-full bg-muted px-2.5 py-1 text-foreground/80">{highlightSearch(cost.category)}</span>
+                        <span>{formatDate(cost.date)}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between gap-3 border-t pt-3">
+                    <span className="whitespace-nowrap text-xl font-bold text-foreground" dir="ltr">{formatCurrency(cost.value)} <span className="text-sm font-medium text-muted-foreground">د.ك</span></span>
+                    <div className="flex gap-1">
+                      <Button variant="ghost" size="icon" className="h-10 w-10 rounded-full" onClick={() => handleEdit(cost)} aria-label={t('costs.edit')}>
+                        <Pencil className="h-4 w-4" />
+                      </Button>
+                      <Button variant="ghost" size="icon" className="h-10 w-10 rounded-full text-destructive hover:text-destructive" onClick={() => handleDelete(cost.id)} aria-label={t('common.delete')}>
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </CardContent>
 
       <Dialog open={!!editingCost} onOpenChange={() => setEditingCost(null)}>

@@ -311,23 +311,23 @@ export function ObligationsSection({ obligations, onUpdate }: ObligationsSection
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
-          <Card className="bg-muted/50">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
+          <Card className="col-span-2 lg:col-span-1 rounded-2xl bg-muted/50">
             <CardContent className="pt-4">
               <p className="text-sm text-muted-foreground">{t('obligations.total')}</p>
-              <p className="text-2xl font-bold">{totalObligations.toLocaleString("en-US")} KWD</p>
+              <p className="whitespace-nowrap text-2xl font-bold" dir="ltr" style={{ textAlign: "right" }}>{totalObligations.toLocaleString("en-US")} د.ك</p>
             </CardContent>
           </Card>
-          <Card className="bg-muted/50">
+          <Card className="rounded-2xl bg-muted/50">
             <CardContent className="pt-4">
               <p className="text-sm text-muted-foreground">{t('obligations.paid')}</p>
-              <p className="text-2xl font-bold text-green-600">{totalPaidAmount.toLocaleString("en-US")} KWD</p>
+              <p className="whitespace-nowrap text-lg font-bold text-emerald-700 sm:text-xl" dir="ltr" style={{ textAlign: "right" }}>{totalPaidAmount.toLocaleString("en-US")} د.ك</p>
             </CardContent>
           </Card>
-          <Card className="bg-muted/50">
+          <Card className="rounded-2xl bg-muted/50">
             <CardContent className="pt-4">
               <p className="text-sm text-muted-foreground">{t('obligations.remaining')}</p>
-              <p className="text-2xl font-bold text-orange-600">{totalRemainingAmount.toLocaleString("en-US")} KWD</p>
+              <p className="whitespace-nowrap text-lg font-bold text-orange-700 sm:text-xl" dir="ltr" style={{ textAlign: "right" }}>{totalRemainingAmount.toLocaleString("en-US")} د.ك</p>
             </CardContent>
           </Card>
         </div>
@@ -374,7 +374,7 @@ export function ObligationsSection({ obligations, onUpdate }: ObligationsSection
         </div>
 
         {isAdding && (
-          <div className="grid grid-cols-2 md:grid-cols-6 gap-3 p-4 border rounded-lg bg-muted/30">
+          <div className="grid grid-cols-2 lg:grid-cols-6 gap-3 rounded-2xl border bg-muted/30 p-4">
             <div>
               <Label>{t('obligations.category')}</Label>
               <Select value={formData.category} onValueChange={(v) => setFormData({ ...formData, category: v })}>
@@ -384,7 +384,7 @@ export function ObligationsSection({ obligations, onUpdate }: ObligationsSection
                 </SelectContent>
               </Select>
             </div>
-            <div>
+            <div className="col-span-2 lg:col-span-1">
               <Label>{t('obligations.description')}</Label>
               <Input value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} />
             </div>
@@ -400,118 +400,138 @@ export function ObligationsSection({ obligations, onUpdate }: ObligationsSection
               <Label>{t('obligations.dueDate')}</Label>
               <Input type="date" value={formData.due_date} onChange={(e) => setFormData({ ...formData, due_date: e.target.value })} />
             </div>
-            <div className="flex items-end gap-2">
-              <Button onClick={handleAdd} size="sm"><Check className="h-4 w-4" /></Button>
-              <Button onClick={resetForm} variant="outline" size="sm"><X className="h-4 w-4" /></Button>
+            <div className="col-span-2 lg:col-span-1 flex items-end gap-2">
+              <Button onClick={handleAdd} className="h-10 flex-1 gap-1 rounded-full"><Check className="h-4 w-4" />{t('common.add')}</Button>
+              <Button onClick={resetForm} variant="outline" className="h-10 flex-1 rounded-full"><X className="h-4 w-4" /></Button>
             </div>
           </div>
         )}
 
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className="w-12">
-                <Checkbox
-                  checked={filteredObligations.length > 0 && filteredObligations.every(o => selectedIds.includes(o.id))}
-                  onCheckedChange={toggleSelectAll}
-                />
-              </TableHead>
-              <TableHead>{t('obligations.category')}</TableHead>
-              <TableHead>{t('obligations.description')}</TableHead>
-              <TableHead>{t('obligations.amount')}</TableHead>
-              <TableHead>{t('obligations.paidAmount')}</TableHead>
-              <TableHead>{t('obligations.remainingAmount')}</TableHead>
-              <TableHead>{t('obligations.dueDate')}</TableHead>
-              <TableHead>{t('obligations.status')}</TableHead>
-              <TableHead>{t('obligations.actions')}</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {filteredObligations.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={9} className="text-center text-muted-foreground py-8">
-                  {hasFilters ? t('obligations.noMatches') : t('common.noData')}
-                </TableCell>
-              </TableRow>
-            )}
-            {filteredObligations.map((obligation) => (
-              <TableRow key={obligation.id}>
-                <TableCell>
-                  <Checkbox
-                    checked={selectedIds.includes(obligation.id)}
-                    onCheckedChange={() => toggleSelect(obligation.id)}
-                  />
-                </TableCell>
-                {editingId === obligation.id ? (
-                  <>
-                    <TableCell>
+        {filteredObligations.length > 0 && (
+          <label className="flex w-fit cursor-pointer items-center gap-2 text-sm text-muted-foreground">
+            <Checkbox
+              checked={filteredObligations.every(o => selectedIds.includes(o.id))}
+              onCheckedChange={toggleSelectAll}
+            />
+            {t('costs.selectAll')}
+          </label>
+        )}
+
+        {filteredObligations.length === 0 ? (
+          <p className="rounded-2xl border bg-muted/30 p-8 text-center text-muted-foreground">
+            {hasFilters ? t('obligations.noMatches') : t('common.noData')}
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+            {filteredObligations.map((obligation) => {
+              const status = getObligationStatus(obligation);
+              const paid = obligation.paid_amount || 0;
+              const remaining = obligation.amount - paid;
+              const selected = selectedIds.includes(obligation.id);
+              if (editingId === obligation.id) {
+                return (
+                  <div key={obligation.id} className="flex flex-col gap-3 rounded-2xl border border-primary bg-card p-4 shadow-sm">
+                    <div className="space-y-1">
+                      <Label className="text-xs text-muted-foreground">{t('obligations.category')}</Label>
                       <Select value={formData.category} onValueChange={(v) => setFormData({ ...formData, category: v })}>
-                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectTrigger className="h-11"><SelectValue /></SelectTrigger>
                         <SelectContent>
                           {categories.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
                         </SelectContent>
                       </Select>
-                    </TableCell>
-                    <TableCell><Input value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} /></TableCell>
-                    <TableCell><Input type="number" value={formData.amount} onChange={(e) => setFormData({ ...formData, amount: e.target.value })} /></TableCell>
-                    <TableCell><Input type="number" value={formData.paid_amount} onChange={(e) => setFormData({ ...formData, paid_amount: e.target.value })} /></TableCell>
-                    <TableCell className="text-muted-foreground">-</TableCell>
-                    <TableCell><Input type="date" value={formData.due_date} onChange={(e) => setFormData({ ...formData, due_date: e.target.value })} /></TableCell>
-                    <TableCell>
-                      <Select value={formData.status} onValueChange={handleStatusChange}>
-                        <SelectTrigger><SelectValue /></SelectTrigger>
-                        <SelectContent>
-                          {statuses.map((s) => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
-                        </SelectContent>
-                      </Select>
-                    </TableCell>
-                    <TableCell className="flex gap-2">
-                      <Button size="sm" onClick={() => handleUpdate(obligation.id)}><Check className="h-4 w-4" /></Button>
-                      <Button size="sm" variant="outline" onClick={resetForm}><X className="h-4 w-4" /></Button>
-                    </TableCell>
-                  </>
-                ) : (
-                  <>
-                    <TableCell>{obligation.category}</TableCell>
-                    <TableCell>{obligation.description}</TableCell>
-                    <TableCell>{obligation.amount.toLocaleString("en-US")} KWD</TableCell>
-                    <TableCell className="text-green-600">{(obligation.paid_amount || 0).toLocaleString("en-US")} KWD</TableCell>
-                    <TableCell className="text-orange-600">{(obligation.amount - (obligation.paid_amount || 0)).toLocaleString("en-US")} KWD</TableCell>
-                    <TableCell>{obligation.due_date || "-"}</TableCell>
-                    <TableCell>
-                      {(() => {
-                        const status = getObligationStatus(obligation);
-                        return (
-                          <span className={`px-2 py-1 rounded text-sm whitespace-nowrap ${
-                            status === "paid" ? "bg-green-100 text-green-800" :
-                            status === "overdue" ? "bg-red-100 text-red-800" :
-                            status === "unpaid" ? "bg-gray-100 text-gray-800" :
-                            "bg-yellow-100 text-yellow-800"
-                          }`}>
-                            {statuses.find(s => s.value === status)?.label}
-                          </span>
-                        );
-                      })()}
-                    </TableCell>
-                    <TableCell className="flex gap-2">
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => openPaymentDialog(obligation.id)}
-                        title={t('obligations.addPayment')}
-                        disabled={getObligationStatus(obligation) === "paid"}
-                      >
-                        <CreditCard className="h-4 w-4 text-green-600" />
-                      </Button>
-                      <Button size="sm" variant="ghost" onClick={() => startEdit(obligation)}><Edit2 className="h-4 w-4" /></Button>
-                      <Button size="sm" variant="ghost" onClick={() => confirmDelete(obligation.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
-                    </TableCell>
-                  </>
-                )}
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-xs text-muted-foreground">{t('obligations.description')}</Label>
+                      <Input className="h-11" value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} />
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div className="min-w-0 space-y-1">
+                        <Label className="text-xs text-muted-foreground">{t('obligations.amount')}</Label>
+                        <Input className="h-11" type="number" inputMode="decimal" value={formData.amount} onChange={(e) => setFormData({ ...formData, amount: e.target.value })} />
+                      </div>
+                      <div className="min-w-0 space-y-1">
+                        <Label className="text-xs text-muted-foreground">{t('obligations.paidAmount')}</Label>
+                        <Input className="h-11" type="number" inputMode="decimal" value={formData.paid_amount} onChange={(e) => setFormData({ ...formData, paid_amount: e.target.value })} />
+                      </div>
+                      <div className="min-w-0 space-y-1">
+                        <Label className="text-xs text-muted-foreground">{t('obligations.dueDate')}</Label>
+                        <Input className="h-11" type="date" value={formData.due_date} onChange={(e) => setFormData({ ...formData, due_date: e.target.value })} />
+                      </div>
+                      <div className="min-w-0 space-y-1">
+                        <Label className="text-xs text-muted-foreground">{t('obligations.status')}</Label>
+                        <Select value={formData.status} onValueChange={handleStatusChange}>
+                          <SelectTrigger className="h-11"><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            {statuses.map((st) => <SelectItem key={st.value} value={st.value}>{st.label}</SelectItem>)}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+                    <div className="flex gap-2">
+                      <Button className="h-11 flex-1 gap-1 rounded-full" onClick={() => handleUpdate(obligation.id)}><Check className="h-4 w-4" />{t('common.save')}</Button>
+                      <Button variant="outline" className="h-11 flex-1 gap-1 rounded-full" onClick={resetForm}><X className="h-4 w-4" />{t('common.cancel')}</Button>
+                    </div>
+                  </div>
+                );
+              }
+              return (
+                <div key={obligation.id} className={`flex flex-col gap-3 rounded-2xl border p-4 shadow-sm ${selected ? "border-primary bg-accent/60" : "bg-card"}`}>
+                  <div className="flex items-start gap-3">
+                    <Checkbox checked={selected} onCheckedChange={() => toggleSelect(obligation.id)} aria-label={obligation.description} className="mt-1" />
+                    <div className="min-w-0 flex-1">
+                      <p className="break-words font-semibold leading-snug">{obligation.description}</p>
+                      <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                        <span className="rounded-full bg-muted px-2.5 py-1 text-foreground/80">{obligation.category}</span>
+                        {obligation.due_date && <span dir="ltr">{obligation.due_date}</span>}
+                      </div>
+                    </div>
+                    <span className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${
+                      status === "paid" ? "bg-emerald-100 text-emerald-800" :
+                      status === "overdue" ? "bg-red-100 text-red-800" :
+                      status === "unpaid" ? "bg-stone-100 text-stone-700" :
+                      "bg-amber-100 text-amber-800"
+                    }`}>
+                      {statuses.find(st => st.value === status)?.label}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2 text-center">
+                    <div className="rounded-xl bg-muted/50 px-1 py-2">
+                      <p className="text-[11px] text-muted-foreground">{t('obligations.amount')}</p>
+                      <p className="text-sm font-bold" dir="ltr">{obligation.amount.toLocaleString("en-US")}</p>
+                    </div>
+                    <div className="rounded-xl bg-emerald-50 px-1 py-2">
+                      <p className="text-[11px] text-emerald-800">{t('obligations.paidAmount')}</p>
+                      <p className="text-sm font-bold text-emerald-700" dir="ltr">{paid.toLocaleString("en-US")}</p>
+                    </div>
+                    <div className="rounded-xl bg-orange-50 px-1 py-2">
+                      <p className="text-[11px] text-orange-800">{t('obligations.remainingAmount')}</p>
+                      <p className="text-sm font-bold text-orange-700" dir="ltr">{remaining.toLocaleString("en-US")}</p>
+                    </div>
+                  </div>
+
+                  <div className="flex h-2 w-full overflow-hidden rounded-full bg-orange-200">
+                    <div className="h-full bg-emerald-500" style={{ width: `${obligation.amount > 0 ? Math.min(100, (paid / obligation.amount) * 100) : 0}%` }} />
+                  </div>
+
+                  <div className="flex items-center justify-end gap-1 border-t pt-2">
+                    <Button
+                      variant="ghost"
+                      className="h-10 gap-1 rounded-full text-emerald-700 hover:text-emerald-800"
+                      onClick={() => openPaymentDialog(obligation.id)}
+                      disabled={status === "paid"}
+                    >
+                      <CreditCard className="h-4 w-4" />
+                      {t('obligations.addPayment')}
+                    </Button>
+                    <Button variant="ghost" size="icon" className="h-10 w-10 rounded-full" onClick={() => startEdit(obligation)} aria-label={t('common.edit')}><Edit2 className="h-4 w-4" /></Button>
+                    <Button variant="ghost" size="icon" className="h-10 w-10 rounded-full text-destructive hover:text-destructive" onClick={() => confirmDelete(obligation.id)} aria-label={t('common.delete')}><Trash2 className="h-4 w-4" /></Button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </CardContent>
 
       {/* Bulk Delete Confirmation Dialog */}

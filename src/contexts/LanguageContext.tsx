@@ -115,6 +115,16 @@ const translations: Record<Language, Record<string, string>> = {
     'reports.type': 'النوع',
     'reports.valueLabel': 'القيمة',
     'reports.percentage': 'النسبة',
+    'reports.monthly': 'المصروف الشهري',
+    'reports.monthlyAverage': 'المتوسط',
+    'reports.showAll': 'عرض كل الفئات ({count})',
+    'reports.showLess': 'عرض أقل',
+    'reports.paymentProgress': 'نسبة السداد',
+    'reports.byStatus': 'حسب الحالة',
+    'reports.obligationsByCategory': 'الالتزامات حسب الفئة',
+    'costs.filters': 'فلترة',
+    'costs.selectAll': 'تحديد الكل',
+    'costs.edit': 'تعديل',
 
     // Obligations
     'obligations.title': 'الالتزامات المطلوبة',
@@ -387,6 +397,16 @@ const translations: Record<Language, Record<string, string>> = {
     'reports.type': 'Type',
     'reports.valueLabel': 'Value',
     'reports.percentage': 'Percentage',
+    'reports.monthly': 'Monthly spending',
+    'reports.monthlyAverage': 'Average',
+    'reports.showAll': 'Show all categories ({count})',
+    'reports.showLess': 'Show less',
+    'reports.paymentProgress': 'Payment progress',
+    'reports.byStatus': 'By status',
+    'reports.obligationsByCategory': 'Obligations by category',
+    'costs.filters': 'Filters',
+    'costs.selectAll': 'Select all',
+    'costs.edit': 'Edit',
 
     // Obligations
     'obligations.title': 'Required Obligations',

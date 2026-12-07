@@ -103,3 +103,25 @@ All colors MUST be HSL.
     @apply bg-background text-foreground;
   }
 }
+
+@layer base {
+  /* iOS Safari: keep date/number inputs inside their boxes and aligned */
+  input[type="date"],
+  input[type="time"],
+  input[type="number"] {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+  input[type="date"]::-webkit-date-and-time-value {
+    text-align: start;
+    margin: 0;
+  }
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    opacity: 0.6;
+  }
+  html { -webkit-text-size-adjust: 100%; }
+}
