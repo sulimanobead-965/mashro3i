@@ -313,16 +313,16 @@ export const CostsTable = ({ costs, onUpdate }: CostsTableProps) => {
         <style>
           @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;600;700&display=swap');
           * { font-family: 'Noto Sans Arabic', 'Segoe UI', Tahoma, sans-serif !important; }
-          h1 { font-size: 26px; color: #2563eb; margin: 0; font-weight: 700; }
-          h2 { font-size: 18px; color: #2563eb; margin: 20px 0 12px 0; border-bottom: 2px solid #2563eb; padding-bottom: 6px; }
+          h1 { font-size: 26px; color: #A8701A; margin: 0; font-weight: 700; }
+          h2 { font-size: 18px; color: #A8701A; margin: 20px 0 12px 0; border-bottom: 2px solid #A8701A; padding-bottom: 6px; }
           .summary { background: #f8fafc; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; font-size: 13px; }
           .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 16px 0; }
-          .chip { background: #dbeafe; color: #1e40af; padding: 4px 10px; border-radius: 999px; font-size: 12px; }
+          .chip { background: #FBEFD5; color: #7A4E12; padding: 4px 10px; border-radius: 999px; font-size: 12px; }
           table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
-          th { background: #2563eb; color: white; padding: 10px 8px; font-size: 13px; font-weight: 600; }
+          th { background: #A8701A; color: white; padding: 10px 8px; font-size: 13px; font-weight: 600; }
           td { padding: 9px 8px; font-size: 12px; border-bottom: 1px solid #e5e7eb; }
           tr:nth-child(even) { background: #f9fafb; }
-          .total-row { font-weight: 700; background: #dbeafe !important; }
+          .total-row { font-weight: 700; background: #FBEFD5 !important; }
           .footer { text-align: center; margin-top: 30px; font-size: 11px; color: #6b7280; }
         </style>
         <div style="text-align: center; margin-bottom: 20px;">

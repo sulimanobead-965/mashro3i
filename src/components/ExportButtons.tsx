@@ -634,15 +634,15 @@ export const ExportButtons = ({ costs, obligations = [], assets = [], title = "�
           @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;600;700&display=swap');
           * { font-family: 'Noto Sans Arabic', 'Segoe UI', Tahoma, sans-serif !important; }
           h1 { font-size: 28px; color: #1a1a1a; margin-bottom: 30px; font-weight: 700; }
-          h2 { font-size: 20px; color: #2563eb; margin: 25px 0 15px 0; font-weight: 600; border-bottom: 2px solid #2563eb; padding-bottom: 8px; }
+          h2 { font-size: 20px; color: #A8701A; margin: 25px 0 15px 0; font-weight: 600; border-bottom: 2px solid #A8701A; padding-bottom: 8px; }
           .summary { background: #f8fafc; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
           .summary p { margin: 5px 0; font-size: 14px; }
           table { width: 100%; border-collapse: collapse; margin-bottom: 30px; }
-          th { background: #2563eb; color: white; padding: 12px 8px; font-size: 13px; font-weight: 600; }
+          th { background: #A8701A; color: white; padding: 12px 8px; font-size: 13px; font-weight: 600; }
           td { padding: 10px 8px; font-size: 12px; border-bottom: 1px solid #e5e7eb; }
           tr:nth-child(even) { background: #f9fafb; }
           tr:last-child td { font-weight: 700; background: #e5e7eb; }
-          .total-row { font-weight: 700; background: #dbeafe !important; }
+          .total-row { font-weight: 700; background: #FBEFD5 !important; }
           .obligations-header { background: #10b981 !important; }
           .assets-header { background: #8b5cf6 !important; }
           .footer { text-align: center; margin-top: 40px; font-size: 11px; color: #6b7280; }
@@ -650,7 +650,7 @@ export const ExportButtons = ({ costs, obligations = [], assets = [], title = "�
         
         <div style="text-align: center; margin-bottom: 30px;">
           <img src="${logoImage}" alt="شعار المشروع" style="max-width: 150px; height: auto; margin-bottom: 15px;" />
-          <h1 style="margin: 0; color: #2563eb; font-size: 32px;">${projectName}</h1>
+          <h1 style="margin: 0; color: #A8701A; font-size: 32px;">${projectName}</h1>
           <p style="margin: 10px 0 0 0; color: #6b7280; font-size: 16px;">تقرير المشروع</p>
         </div>
         

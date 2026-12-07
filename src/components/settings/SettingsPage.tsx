@@ -31,12 +31,12 @@ interface ThemeSettings {
 }
 
 const defaultTheme: ThemeSettings = {
-  primaryColor: "#1A1D23",
-  backgroundColor: "#FAFAFA",
+  primaryColor: "#F2AE1C",
+  backgroundColor: "#FAF6EF",
   cardColor: "#FFFFFF",
-  textColor: "#21252D",
-  pageTitleColor: "#1A1D23",
-  cardTitleColor: "#21252D",
+  textColor: "#3B2C20",
+  pageTitleColor: "#3E3029",
+  cardTitleColor: "#3E3029",
 };
 
 export const SettingsPage = () => {
@@ -49,9 +49,9 @@ export const SettingsPage = () => {
     return saved ? JSON.parse(saved) : defaultTheme;
   });
 
-  const [newCategory, setNewCategory] = useState({ name: "", color: "#1E5FD9" });
+  const [newCategory, setNewCategory] = useState({ name: "", color: "#F2AE1C" });
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [editDraft, setEditDraft] = useState<{ name: string; color: string }>({ name: "", color: "#1E5FD9" });
+  const [editDraft, setEditDraft] = useState<{ name: string; color: string }>({ name: "", color: "#F2AE1C" });
   const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
   const [confirmEditId, setConfirmEditId] = useState<string | null>(null);
   const [newPassword, setNewPassword] = useState("");
@@ -136,7 +136,7 @@ export const SettingsPage = () => {
       color: newCategory.color,
     };
     setCategories([...categories, category]);
-    setNewCategory({ name: "", color: "#1E5FD9" });
+    setNewCategory({ name: "", color: "#F2AE1C" });
   };
 
   const startEdit = (cat: Category) => {

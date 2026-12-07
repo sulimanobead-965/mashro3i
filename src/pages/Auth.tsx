@@ -119,12 +119,12 @@ const Auth = () => {
   };
 
   const fieldClass =
-    "h-14 rounded-full border-0 bg-white/80 text-center text-base text-neutral-800 placeholder:text-neutral-400 shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)] ring-1 ring-black/[0.04] focus-visible:ring-2 focus-visible:ring-neutral-300 focus-visible:ring-offset-0";
+    "h-14 rounded-full border-0 bg-white/85 text-center text-base text-[#3B2C20] placeholder:text-[#A8957F] shadow-[inset_0_1px_2px_rgba(80,50,20,0.05)] ring-1 ring-[#E9D9C3] focus-visible:ring-2 focus-visible:ring-[#F0B52A] focus-visible:ring-offset-0";
   const buttonClass =
-    "h-14 w-full rounded-full bg-neutral-900 text-base font-medium text-white shadow-lg shadow-black/10 hover:bg-neutral-800";
+    "h-14 w-full rounded-full bg-[#F2AE1C] text-base font-medium text-[#3B2A14] shadow-lg shadow-[#E0A020]/30 hover:bg-[#E8A20E]";
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center p-6 bg-neutral-50 overflow-hidden" dir="rtl">
+    <div className="relative min-h-screen flex items-center justify-center p-6 bg-[#FAF5EC] overflow-hidden" dir="rtl">
       <div
         aria-hidden="true"
         className="absolute inset-0"
@@ -132,20 +132,20 @@ const Auth = () => {
           backgroundImage: `url(${import.meta.env.BASE_URL}cover.jpg)`,
           backgroundSize: "cover",
           backgroundPosition: "65% center",
-          filter: "grayscale(1)",
+          filter: "sepia(0.35) saturate(0.8)",
         }}
       />
-      <div aria-hidden="true" className="absolute inset-0 bg-neutral-50/[0.88]" />
+      <div aria-hidden="true" className="absolute inset-0 bg-[#FAF5EC]/[0.86]" />
       <div
-        className="relative w-full max-w-sm rounded-[2rem] border border-white/70 px-7 py-10 shadow-[0_20px_60px_rgba(0,0,0,0.08)]"
-        style={{ backgroundColor: "rgba(245,245,245,0.72)", backdropFilter: "blur(18px)", WebkitBackdropFilter: "blur(18px)" }}
+        className="relative w-full max-w-sm rounded-[2rem] border border-white/80 px-7 py-10 shadow-[0_20px_60px_rgba(90,60,20,0.10)]"
+        style={{ backgroundColor: "rgba(253,249,243,0.74)", backdropFilter: "blur(18px)", WebkitBackdropFilter: "blur(18px)" }}
       >
         <img src={logo} alt="MASHRO3I" className="h-44 w-auto mx-auto mb-8 drop-shadow-[0_10px_24px_rgba(180,120,30,0.18)]" />
 
         <Tabs defaultValue="signin" className="w-full">
-          <TabsList className="grid w-full grid-cols-2 h-12 rounded-full bg-black/[0.03] p-1 mb-6">
-            <TabsTrigger value="signin" className="rounded-full text-base text-neutral-500 data-[state=active]:bg-white data-[state=active]:text-neutral-900 data-[state=active]:shadow-sm">تسجيل الدخول</TabsTrigger>
-            <TabsTrigger value="signup" className="rounded-full text-base text-neutral-500 data-[state=active]:bg-white data-[state=active]:text-neutral-900 data-[state=active]:shadow-sm">إنشاء حساب</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-2 h-12 rounded-full bg-[#3B2A14]/[0.05] p-1 mb-6">
+            <TabsTrigger value="signin" className="rounded-full text-base text-[#8A7660] data-[state=active]:bg-white data-[state=active]:text-[#3B2C20] data-[state=active]:shadow-sm">تسجيل الدخول</TabsTrigger>
+            <TabsTrigger value="signup" className="rounded-full text-base text-[#8A7660] data-[state=active]:bg-white data-[state=active]:text-[#3B2C20] data-[state=active]:shadow-sm">إنشاء حساب</TabsTrigger>
           </TabsList>
 
           <TabsContent value="signin">

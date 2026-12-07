@@ -260,9 +260,9 @@ const Index = () => {
       <main className="container mx-auto px-3 sm:px-4 py-4 sm:py-8 pb-24">
         <div
           className="relative mb-4 sm:mb-8 h-32 sm:h-52 overflow-hidden rounded-xl shadow-md bg-primary/20"
-          style={{ backgroundImage: `url(${import.meta.env.BASE_URL}cover.jpg)`, backgroundSize: "cover", backgroundPosition: "65% 60%", filter: "grayscale(1)" }}
+          style={{ backgroundImage: `url(${import.meta.env.BASE_URL}cover.jpg)`, backgroundSize: "cover", backgroundPosition: "65% 60%", filter: "sepia(0.2)" }}
         >
-          <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#2A1C0E]/65 via-[#2A1C0E]/10 to-transparent" />
           <div className="absolute bottom-3 sm:bottom-5 inset-x-4 sm:inset-x-6 text-white">
             <h1 className="text-xl sm:text-3xl font-bold drop-shadow">{projectName}</h1>
             <p className="text-xs sm:text-sm opacity-90 drop-shadow">{t('auth.subtitle')}</p>

@@ -9,7 +9,7 @@ export interface Category {
 const STORAGE_KEY = "app_categories";
 const CHANGE_EVENT = "app-categories-changed";
 
-const PALETTE = ["#1E5FD9", "#3F8CFF", "#0F3C8C", "#7DB2FF", "#2A4E9C"];
+const PALETTE = ["#F2AE1C", "#C98A2E", "#3E3029", "#E8C9A0", "#8A5A2B"];
 
 export const DEFAULT_CATEGORY_NAMES = [
   "راتب الحارس",
