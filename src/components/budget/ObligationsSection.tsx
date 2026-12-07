@@ -12,6 +12,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Plus, Trash2, Edit2, Check, X, CreditCard } from "lucide-react";
 import { toast } from "sonner";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useCategoryNames } from "@/hooks/use-categories";
+import { getObligationStatus, statusFromAmounts } from "@/lib/obligationStatus";
 
 interface Obligation {
   id: string;
@@ -28,29 +30,16 @@ interface ObligationsSectionProps {
   onUpdate: () => void;
 }
 
-const categories = [
-  "راتب الحارس",
-  "حديد",
-  "رمل",
-  "خرسانة",
-  "طابوق",
-  "التهوية والغاز",
-  "الكهرباء",
-  "الحفر والدفن",
-  "مواد بناء",
-  "الماء",
-  "الإشراف",
-  "المكتب الهندسي",
-  "المقاول",
-  "الصحي",
-  "التكييف",
-  "أخرى"
-];
-
 export function ObligationsSection({ obligations, onUpdate }: ObligationsSectionProps) {
   const { t } = useLanguage();
+  const settingsCategories = useCategoryNames();
+  const categories = Array.from(new Set([
+    ...settingsCategories,
+    ...obligations.map(o => o.category).filter(Boolean),
+  ]));
 
   const statuses = [
+    { value: "unpaid", label: t('obligations.status.unpaid') },
     { value: "pending", label: t('obligations.status.pending') },
     { value: "paid", label: t('obligations.status.paid') },
     { value: "overdue", label: t('obligations.status.overdue') },
@@ -63,14 +52,14 @@ export function ObligationsSection({ obligations, onUpdate }: ObligationsSection
     amount: "",
     paid_amount: "",
     due_date: "",
-    status: "pending",
+    status: "unpaid",
   });
 
   // Multi-selection states
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [showStatusDialog, setShowStatusDialog] = useState(false);
-  const [bulkStatus, setBulkStatus] = useState("pending");
+  const [bulkStatus, setBulkStatus] = useState("unpaid");
 
   // Add payment dialog states
   const [showPaymentDialog, setShowPaymentDialog] = useState(false);
@@ -84,13 +73,15 @@ export function ObligationsSection({ obligations, onUpdate }: ObligationsSection
   const handleStatusChange = (newStatus: string) => {
     if (newStatus === "paid") {
       setFormData({ ...formData, status: newStatus, paid_amount: formData.amount });
+    } else if (newStatus === "unpaid") {
+      setFormData({ ...formData, status: newStatus, paid_amount: "0" });
     } else {
       setFormData({ ...formData, status: newStatus });
     }
   };
 
   const resetForm = () => {
-    setFormData({ category: "", description: "", amount: "", paid_amount: "", due_date: "", status: "pending" });
+    setFormData({ category: "", description: "", amount: "", paid_amount: "", due_date: "", status: "unpaid" });
     setIsAdding(false);
     setEditingId(null);
   };
@@ -111,7 +102,7 @@ export function ObligationsSection({ obligations, onUpdate }: ObligationsSection
       amount: parseFloat(formData.amount),
       paid_amount: parseFloat(formData.paid_amount) || 0,
       due_date: formData.due_date || null,
-      status: formData.status,
+      status: statusFromAmounts(parseFloat(formData.amount), parseFloat(formData.paid_amount) || 0),
     });
 
     if (error) {
@@ -171,7 +162,7 @@ export function ObligationsSection({ obligations, onUpdate }: ObligationsSection
       amount: obligation.amount.toString(),
       paid_amount: obligation.paid_amount.toString(),
       due_date: obligation.due_date || "",
-      status: obligation.status,
+      status: getObligationStatus(obligation),
     });
   };
 
@@ -207,6 +198,8 @@ export function ObligationsSection({ obligations, onUpdate }: ObligationsSection
 
       if (bulkStatus === "paid" && obligation) {
         updateData.paid_amount = obligation.amount;
+      } else if (bulkStatus === "unpaid") {
+        updateData.paid_amount = 0;
       }
 
       await supabase.from("budget_obligations").update(updateData).eq("id", id);
@@ -242,12 +235,7 @@ export function ObligationsSection({ obligations, onUpdate }: ObligationsSection
     const remaining = obligation.amount - newPaidAmount;
 
     // Determine new status based on payment
-    let newStatus = obligation.status;
-    if (newPaidAmount >= obligation.amount) {
-      newStatus = "paid";
-    } else if (newPaidAmount > 0) {
-      newStatus = "pending"; // مدفوع جزئياً
-    }
+    const newStatus = statusFromAmounts(obligation.amount, newPaidAmount, obligation.status);
 
     const { error } = await supabase
       .from("budget_obligations")
@@ -275,9 +263,9 @@ export function ObligationsSection({ obligations, onUpdate }: ObligationsSection
 
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between">
+      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
         <CardTitle>{t('obligations.title')}</CardTitle>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {selectedIds.length > 0 && (
             <>
               <Button onClick={() => setShowStatusDialog(true)} size="sm" variant="outline" className="gap-2">
@@ -297,7 +285,7 @@ export function ObligationsSection({ obligations, onUpdate }: ObligationsSection
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="grid grid-cols-3 gap-4 mb-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
           <Card className="bg-muted/50">
             <CardContent className="pt-4">
               <p className="text-sm text-muted-foreground">{t('obligations.total')}</p>
@@ -417,13 +405,19 @@ export function ObligationsSection({ obligations, onUpdate }: ObligationsSection
                     <TableCell className="text-orange-600">{(obligation.amount - (obligation.paid_amount || 0)).toLocaleString("en-US")} KWD</TableCell>
                     <TableCell>{obligation.due_date || "-"}</TableCell>
                     <TableCell>
-                      <span className={`px-2 py-1 rounded text-sm ${
-                        obligation.status === "paid" ? "bg-green-100 text-green-800" :
-                        obligation.status === "overdue" ? "bg-red-100 text-red-800" :
-                        "bg-yellow-100 text-yellow-800"
-                      }`}>
-                        {statuses.find(s => s.value === obligation.status)?.label}
-                      </span>
+                      {(() => {
+                        const status = getObligationStatus(obligation);
+                        return (
+                          <span className={`px-2 py-1 rounded text-sm whitespace-nowrap ${
+                            status === "paid" ? "bg-green-100 text-green-800" :
+                            status === "overdue" ? "bg-red-100 text-red-800" :
+                            status === "unpaid" ? "bg-gray-100 text-gray-800" :
+                            "bg-yellow-100 text-yellow-800"
+                          }`}>
+                            {statuses.find(s => s.value === status)?.label}
+                          </span>
+                        );
+                      })()}
                     </TableCell>
                     <TableCell className="flex gap-2">
                       <Button
@@ -431,7 +425,7 @@ export function ObligationsSection({ obligations, onUpdate }: ObligationsSection
                         variant="ghost"
                         onClick={() => openPaymentDialog(obligation.id)}
                         title={t('obligations.addPayment')}
-                        disabled={obligation.status === "paid"}
+                        disabled={getObligationStatus(obligation) === "paid"}
                       >
                         <CreditCard className="h-4 w-4 text-green-600" />
                       </Button>

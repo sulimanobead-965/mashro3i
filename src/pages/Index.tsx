@@ -214,14 +214,14 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-background" dir={dir}>
       <header className="border-b bg-card">
-        <div className="container mx-auto px-4 py-6">
-          <div className="flex justify-between items-center">
+        <div className="container mx-auto px-4 py-3 sm:py-6">
+          <div className="flex flex-wrap justify-between items-center gap-3">
             <div className="flex items-center gap-4">
-              <img src={logo} alt="MASHRO3I" className="h-12" />
-              <p className="text-xl text-muted-foreground">{t('app.subtitle')}</p>
+              <img src={logo} alt="MASHRO3I" className="h-10 sm:h-12" />
+              <p className="hidden sm:block text-xl text-muted-foreground">{t('app.subtitle')}</p>
             </div>
-            <div className="flex items-center gap-4">
-              <div className="flex items-center gap-2 text-sm border-l pl-4">
+            <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+              <div className="flex items-center gap-2 text-sm sm:border-l sm:pl-4">
                 <Building2 className="h-4 w-4 text-primary" />
                 {editingProjectName ? (
                   <div className="flex items-center gap-1">
@@ -257,9 +257,9 @@ const Index = () => {
         </div>
       </header>
 
-      <main className="container mx-auto px-4 py-8">
+      <main className="container mx-auto px-3 sm:px-4 py-4 sm:py-8 pb-24">
         <Tabs defaultValue="home" className="w-full">
-          <TabsList className="grid w-full max-w-2xl mx-auto grid-cols-4 mb-8">
+          <TabsList className="grid w-full max-w-2xl mx-auto grid-cols-4 mb-4 sm:mb-8">
             <TabsTrigger value="home">{t('tabs.home')}</TabsTrigger>
             <TabsTrigger value="costs">{t('tabs.costs')}</TabsTrigger>
             <TabsTrigger value="budget">{t('tabs.budget')}</TabsTrigger>
@@ -285,7 +285,7 @@ const Index = () => {
       </main>
 
       <footer className="fixed bottom-0 left-0 right-0 border-t bg-card py-3">
-        <div className="container mx-auto px-4 flex justify-center gap-4">
+        <div className="container mx-auto px-2 sm:px-4 flex justify-center gap-1 sm:gap-4">
           <LanguageSwitcher />
           <Button
             variant="ghost"
@@ -310,8 +310,8 @@ const Index = () => {
       </footer>
 
       {showSettings && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-card rounded-lg w-full max-w-4xl max-h-[90vh] overflow-auto">
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-2 sm:p-4">
+          <div className="bg-card rounded-lg w-full max-w-4xl max-h-[90vh] overflow-auto" dir={dir}>
             <div className="flex justify-between items-center p-4 border-b">
               <h2 className="text-xl font-semibold">{t('settings.title')}</h2>
               <Button variant="ghost" size="icon" onClick={() => setShowSettings(false)}>

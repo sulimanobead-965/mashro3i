@@ -217,7 +217,7 @@ export function AssetsSection({ assets, onUpdate }: AssetsSectionProps) {
 
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between">
+      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
         <CardTitle>{t('assets.title')}</CardTitle>
         <Button onClick={() => setIsAdding(true)} size="sm" className="gap-2">
           <Plus className="h-4 w-4" />

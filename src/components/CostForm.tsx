@@ -6,25 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useLanguage } from "@/contexts/LanguageContext";
-
-const categories = [
-  "راتب الحارس",
-  "حديد",
-  "رمل",
-  "خرسانة",
-  "طابوق",
-  "التهوية والغاز",
-  "الكهرباء",
-  "الحفر والدفن",
-  "مواد بناء",
-  "الماء",
-  "الإشراف",
-  "المكتب الهندسي",
-  "المقاول",
-  "الصحي",
-  "التكييف",
-  "أخرى"
-];
+import { useCategoryNames } from "@/hooks/use-categories";
 
 interface CostFormProps {
   onSuccess: () => void;
@@ -37,6 +19,7 @@ export const CostForm = ({ onSuccess }: CostFormProps) => {
   const [category, setCategory] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { t, dir } = useLanguage();
+  const categories = useCategoryNames();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

@@ -116,7 +116,7 @@ export function CashFlowSection({ cashFlows, onUpdate }: CashFlowSectionProps) {
 
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between">
+      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
         <CardTitle>{t('cashFlow.title')}</CardTitle>
         <Button onClick={() => setIsAdding(true)} size="sm" className="gap-2">
           <Plus className="h-4 w-4" />
@@ -124,7 +124,7 @@ export function CashFlowSection({ cashFlows, onUpdate }: CashFlowSectionProps) {
         </Button>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="grid grid-cols-3 gap-4 mb-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
           <Card className="bg-green-50 dark:bg-green-950/30">
             <CardContent className="pt-4 flex items-center gap-3">
               <TrendingUp className="h-8 w-8 text-green-600" />

@@ -4,7 +4,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Plus, Trash2, Palette, List, Save, Pencil, Check, X } from "lucide-react";
+import { Plus, Trash2, Palette, List, Save, Pencil, Check, X, KeyRound } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useLanguage } from "@/contexts/LanguageContext";
 import {
@@ -18,11 +19,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 
-interface Category {
-  id: string;
-  name: string;
-  color: string;
-}
+import { Category, defaultCategories, loadCategories, saveCategories as persistCategories } from "@/hooks/use-categories";
 
 interface ThemeSettings {
   primaryColor: string;
@@ -32,14 +29,6 @@ interface ThemeSettings {
   pageTitleColor: string;
   cardTitleColor: string;
 }
-
-const defaultCategories: Category[] = [
-  { id: "1", name: "مواد البناء", color: "#6B7FE3" },
-  { id: "2", name: "أجور العمال", color: "#8B9BEB" },
-  { id: "3", name: "معدات", color: "#4A5FD4" },
-  { id: "4", name: "نقل", color: "#A5B4F5" },
-  { id: "5", name: "أخرى", color: "#3A4FC4" },
-];
 
 const defaultTheme: ThemeSettings = {
   primaryColor: "#6B7FE3",
@@ -53,10 +42,7 @@ const defaultTheme: ThemeSettings = {
 export const SettingsPage = () => {
   const { t, dir } = useLanguage();
 
-  const [categories, setCategories] = useState<Category[]>(() => {
-    const saved = localStorage.getItem("app_categories");
-    return saved ? JSON.parse(saved) : defaultCategories;
-  });
+  const [categories, setCategories] = useState<Category[]>(() => loadCategories());
 
   const [theme, setTheme] = useState<ThemeSettings>(() => {
     const saved = localStorage.getItem("app_theme");
@@ -68,6 +54,30 @@ export const SettingsPage = () => {
   const [editDraft, setEditDraft] = useState<{ name: string; color: string }>({ name: "", color: "#6B7FE3" });
   const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
   const [confirmEditId, setConfirmEditId] = useState<string | null>(null);
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
+
+  const changePassword = async () => {
+    if (newPassword.length < 6) {
+      toast.error(t('settings.passwordTooShort'));
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      toast.error(t('settings.passwordMismatch'));
+      return;
+    }
+    setIsChangingPassword(true);
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    setIsChangingPassword(false);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    setNewPassword("");
+    setConfirmPassword("");
+    toast.success(t('settings.passwordChanged'));
+  };
 
   // Apply theme to CSS variables
   useEffect(() => {
@@ -106,7 +116,7 @@ export const SettingsPage = () => {
   }, [theme]);
 
   const saveCategories = () => {
-    localStorage.setItem("app_categories", JSON.stringify(categories));
+    persistCategories(categories);
     toast.success(t('success.categorySaved'));
   };
 
@@ -152,7 +162,7 @@ export const SettingsPage = () => {
       c.id === confirmEditId ? { ...c, name: editDraft.name, color: editDraft.color } : c
     );
     setCategories(updated);
-    localStorage.setItem("app_categories", JSON.stringify(updated));
+    persistCategories(updated);
     setEditingId(null);
     setConfirmEditId(null);
     toast.success(t('success.categorySaved'));
@@ -166,7 +176,7 @@ export const SettingsPage = () => {
     if (!deleteTargetId) return;
     const updated = categories.filter(c => c.id !== deleteTargetId);
     setCategories(updated);
-    localStorage.setItem("app_categories", JSON.stringify(updated));
+    persistCategories(updated);
     setDeleteTargetId(null);
     toast.success(t('success.categorySaved'));
   };
@@ -179,14 +189,14 @@ export const SettingsPage = () => {
 
   const resetCategories = () => {
     setCategories(defaultCategories);
-    localStorage.setItem("app_categories", JSON.stringify(defaultCategories));
+    persistCategories(defaultCategories);
     toast.success(t('success.categoriesReset'));
   };
 
   return (
     <div className="space-y-6">
       <Tabs defaultValue="categories" className="w-full">
-        <TabsList className="grid w-full max-w-md grid-cols-2">
+        <TabsList className="grid w-full max-w-md grid-cols-3">
           <TabsTrigger value="categories" className="gap-2">
             <List className="h-4 w-4" />
             {t('settings.categories')}
@@ -195,7 +205,50 @@ export const SettingsPage = () => {
             <Palette className="h-4 w-4" />
             {t('settings.colors')}
           </TabsTrigger>
+          <TabsTrigger value="account" className="gap-2">
+            <KeyRound className="h-4 w-4" />
+            {t('settings.account')}
+          </TabsTrigger>
         </TabsList>
+
+        <TabsContent value="account" className="space-y-4 mt-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>{t('settings.changePassword')}</CardTitle>
+              <CardDescription>{t('settings.changePassword.description')}</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4 max-w-md">
+              <div className="space-y-2">
+                <Label htmlFor="new-password">{t('settings.newPassword')}</Label>
+                <Input
+                  id="new-password"
+                  type="password"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="••••••"
+                  dir="ltr"
+                  autoComplete="new-password"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="confirm-password">{t('settings.confirmPassword')}</Label>
+                <Input
+                  id="confirm-password"
+                  type="password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder="••••••"
+                  dir="ltr"
+                  autoComplete="new-password"
+                />
+              </div>
+              <Button onClick={changePassword} disabled={isChangingPassword || !newPassword} className="gap-2">
+                <KeyRound className="h-4 w-4" />
+                {isChangingPassword ? t('common.loading') : t('settings.changePassword')}
+              </Button>
+            </CardContent>
+          </Card>
+        </TabsContent>
 
         <TabsContent value="categories" className="space-y-4 mt-6">
           <Card>
@@ -205,8 +258,8 @@ export const SettingsPage = () => {
             </CardHeader>
             <CardContent className="space-y-4">
               {/* Add new category */}
-              <div className="flex gap-3 items-end p-4 bg-muted rounded-lg">
-                <div className="flex-1 space-y-2">
+              <div className="flex flex-wrap gap-3 items-end p-4 bg-muted rounded-lg">
+                <div className="flex-1 min-w-[160px] space-y-2">
                   <Label>{t('settings.categoryName')}</Label>
                   <Input
                     value={newCategory.name}

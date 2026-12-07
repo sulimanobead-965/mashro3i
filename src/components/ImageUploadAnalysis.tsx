@@ -17,12 +17,7 @@ import {
 import { Label } from "@/components/ui/label";
 import { CostForm } from "@/components/CostForm";
 import { useLanguage } from "@/contexts/LanguageContext";
-
-const CATEGORIES = [
-  "راتب الحارس", "حديد", "رمل", "خرسانة", "طابوق",
-  "التهوية والغاز", "الكهرباء", "الحفر والدفن", "مواد بناء",
-  "الماء", "الإشراف", "المكتب الهندسي", "المقاول", "الصحي", "التكييف"
-];
+import { useCategoryNames } from "@/hooks/use-categories";
 
 interface ExtractedItem {
   name: string;
@@ -42,6 +37,7 @@ export function ImageUploadAnalysis({ onSuccess }: ImageUploadAnalysisProps) {
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [showManualForm, setShowManualForm] = useState(false);
   const { t, dir } = useLanguage();
+  const CATEGORIES = useCategoryNames();
 
   const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];

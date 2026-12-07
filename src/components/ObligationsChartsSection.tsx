@@ -1,6 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
 import { Pie3D } from "./Pie3D";
+import { getObligationStatus } from "@/lib/obligationStatus";
 
 interface Obligation {
   id: string;
@@ -19,6 +20,7 @@ interface ObligationsChartsSectionProps {
 const COLORS = ['#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#3B82F6', '#EC4899', '#14B8A6', '#F97316'];
 
 const statuses = [
+  { value: "unpaid", label: "غير مدفوع", color: "#9CA3AF" },
   { value: "pending", label: "مدفوع جزئياً", color: "#F59E0B" },
   { value: "paid", label: "مدفوع", color: "#10B981" },
   { value: "overdue", label: "متأخر", color: "#EF4444" },
@@ -46,10 +48,11 @@ export const ObligationsChartsSection = ({ obligations }: ObligationsChartsSecti
 
   // Group by status
   const byStatus = obligations.reduce((acc, o) => {
-    if (!acc[o.status]) {
-      acc[o.status] = 0;
+    const status = getObligationStatus(o);
+    if (!acc[status]) {
+      acc[status] = 0;
     }
-    acc[o.status] += o.amount;
+    acc[status] += o.amount;
     return acc;
   }, {} as Record<string, number>);
 

@@ -28,6 +28,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { getObligationStatus } from "@/lib/obligationStatus";
 interface Cost {
   id: string;
   name: string;
@@ -64,6 +65,7 @@ interface ExportButtonsProps {
 }
 
 const statuses: Record<string, string> = {
+  unpaid: "Unpaid",
   pending: "Partially Paid",
   paid: "Paid",
   overdue: "Overdue",
@@ -447,7 +449,7 @@ export const ExportButtons = ({ costs, obligations = [], assets = [], title = "�
         textContent += `   المبلغ: ${formatCurrency(o.amount)} KWD\n`;
         textContent += `   المدفوع: ${formatCurrency(o.paid_amount || 0)} KWD\n`;
         textContent += `   المتبقي: ${formatCurrency(o.amount - (o.paid_amount || 0))} KWD\n`;
-        textContent += `   الحالة: ${statuses[o.status] || o.status}\n`;
+        textContent += `   الحالة: ${statuses[getObligationStatus(o)]}\n`;
         textContent += `   تاريخ الاستحقاق: ${o.due_date || "-"}\n`;
         textContent += "-".repeat(40) + "\n";
       });
@@ -526,7 +528,7 @@ export const ExportButtons = ({ costs, obligations = [], assets = [], title = "�
         'المبلغ (KWD)': o.amount,
         'المدفوع (KWD)': o.paid_amount || 0,
         'المتبقي (KWD)': o.amount - (o.paid_amount || 0),
-        'الحالة': statuses[o.status] || o.status,
+        'الحالة': statuses[getObligationStatus(o)],
         'تاريخ الاستحقاق': o.due_date || '-',
       }));
 
@@ -607,7 +609,8 @@ export const ExportButtons = ({ costs, obligations = [], assets = [], title = "�
       const totalAssets = data.assets.reduce((sum, a) => sum + a.value, 0);
 
       const statusesAr: Record<string, string> = {
-        pending: "قيد السداد",
+        unpaid: "غير مدفوع",
+        pending: "مدفوع جزئياً",
         paid: "مدفوع",
         overdue: "متأخر",
       };
@@ -716,7 +719,7 @@ export const ExportButtons = ({ costs, obligations = [], assets = [], title = "�
                   <td>${formatCurrency(o.amount)} د.ك</td>
                   <td>${formatCurrency(o.paid_amount || 0)} د.ك</td>
                   <td>${formatCurrency(o.amount - (o.paid_amount || 0))} د.ك</td>
-                  <td>${statusesAr[o.status] || o.status}</td>
+                  <td>${statusesAr[getObligationStatus(o)]}</td>
                 </tr>
               `).join('')}
               <tr class="total-row">
@@ -844,7 +847,8 @@ export const ExportButtons = ({ costs, obligations = [], assets = [], title = "�
   const generateWhatsAppMessage = () => {
     const data = getFilteredData();
     const statusesAr: Record<string, string> = {
-      pending: "قيد السداد",
+      unpaid: "غير مدفوع",
+        pending: "مدفوع جزئياً",
       paid: "مدفوع",
       overdue: "متأخر",
     };
@@ -877,7 +881,7 @@ export const ExportButtons = ({ costs, obligations = [], assets = [], title = "�
         message += `   💵 المبلغ: ${formatCurrency(o.amount)} د.ك\n`;
         message += `   ✅ المدفوع: ${formatCurrency(o.paid_amount || 0)} د.ك\n`;
         message += `   ⏳ المتبقي: ${formatCurrency(o.amount - (o.paid_amount || 0))} د.ك\n`;
-        message += `   📌 الحالة: ${statusesAr[o.status] || o.status}\n`;
+        message += `   📌 الحالة: ${statusesAr[getObligationStatus(o)]}\n`;
         if (o.due_date) message += `   📅 الاستحقاق: ${o.due_date}\n`;
         message += `\n`;
       });

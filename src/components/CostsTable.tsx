@@ -15,6 +15,7 @@ import { Trash2, Pencil, Search, Filter, FileText } from "lucide-react";
 import jsPDF from "jspdf";
 import logoImage from "@/assets/mashro3i-logo.png";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useCategoryNames } from "@/hooks/use-categories";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import {
@@ -74,26 +75,9 @@ export const CostsTable = ({ costs, onUpdate }: CostsTableProps) => {
   const [showCategoryDialog, setShowCategoryDialog] = useState(false);
   const [pendingCategory, setPendingCategory] = useState<string>("");
 
-  const defaultCategories = [
-    "راتب الحارس",
-    "حديد",
-    "رمل",
-    "خرسانة",
-    "طابوق",
-    "التهوية والغاز",
-    "الكهرباء",
-    "الحفر والدفن",
-    "مواد بناء",
-    "الماء",
-    "الإشراف",
-    "المكتب الهندسي",
-    "المقاول",
-    "الصحي",
-    "التكييف",
-    "أخرى",
-  ];
+  const defaultCategories = useCategoryNames();
 
-  // Merge default categories with any custom categories from existing costs
+  // Merge Settings categories with any custom categories from existing costs
   const allCategories = Array.from(new Set([
     ...defaultCategories,
     ...costs.map(c => c.category).filter(Boolean),
@@ -130,7 +114,7 @@ export const CostsTable = ({ costs, onUpdate }: CostsTableProps) => {
     }
 
     toast.success(t('success.deleted'));
-    setSelectedIds(prev => prev.filter(id => id !== id));
+    setSelectedIds(prev => prev.filter(selectedId => selectedId !== id));
     onUpdate();
   };
 
@@ -452,7 +436,7 @@ export const CostsTable = ({ costs, onUpdate }: CostsTableProps) => {
         </div>
 
         <div className="space-y-4 mt-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="space-y-2">
               <Label htmlFor="search" className="flex items-center gap-2">
                 <Search className="h-4 w-4" />
@@ -506,7 +490,7 @@ export const CostsTable = ({ costs, onUpdate }: CostsTableProps) => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="space-y-2">
               <Label htmlFor="min-value">{t('costs.minValue')}</Label>
               <Input
