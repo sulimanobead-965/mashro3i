@@ -21,8 +21,6 @@ jobs:
       - run: npm run build
         env:
           GITHUB_PAGES: "true"
-          # Claude connector (Supabase Edge Function mashro3i-mcp)
-          VITE_MCP_URL: https://plfmtvgpjesfkeaoggvi.supabase.co/functions/v1/mashro3i-mcp
       - run: cp dist/index.html dist/404.html
       - uses: peaceiris/actions-gh-pages@v4
         with:
