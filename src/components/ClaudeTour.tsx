@@ -209,13 +209,6 @@ export default function ClaudeTour({ auto = true }: Props) {
         <div className="absolute inset-0 bg-[rgba(20,14,8,0.72)] backdrop-blur-[2px]" />
       )}
 
-      <button
-        onClick={finish}
-        className="top-safe absolute right-4 mt-3 rounded-full border border-white/30 bg-black/30 px-4 py-1.5 text-sm font-bold text-white backdrop-blur"
-      >
-        تخطّي ✕
-      </button>
-
       <div className="pb-safe absolute inset-x-0 bottom-0 mx-auto flex max-w-lg flex-col gap-3 px-4 pb-6">
         <div className="ms-[6.5rem]"><Mock visual={step.visual} /></div>
 
