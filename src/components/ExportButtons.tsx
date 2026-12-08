@@ -16,6 +16,7 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar as CalendarComponent } from "@/components/ui/calendar";
 import { format } from "date-fns";
+import { renderHtmlToPdf } from "@/lib/pdfRender";
 import { ar } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -631,42 +632,7 @@ export const ExportButtons = ({ costs, obligations = [], assets = [], title = "�
       const stat = (label: string, value: string) => `
         <div class="stat"><div class="stat-label">${label}</div><div class="stat-value">${value}</div></div>`;
 
-      // Create a hidden container for HTML content
-      const container = document.createElement('div');
-      container.style.cssText = `
-        position: fixed;
-        left: -9999px;
-        top: 0;
-        width: 800px;
-        background: white;
-        padding: 36px 40px;
-        direction: rtl;
-        text-align: right;
-        color: #2B2420;
-      `;
-
-      container.innerHTML = `
-        <style>
-          @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;600;700&display=swap');
-          * { font-family: 'Noto Sans Arabic', 'Segoe UI', Tahoma, sans-serif !important; box-sizing: border-box; }
-          .head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 14px; border-bottom: 1px solid #E7E1D8; }
-          .head h1 { margin: 0; font-size: 22px; font-weight: 700; }
-          .head p { margin: 4px 0 0; font-size: 12px; color: #8A8178; }
-          .stats { display: flex; gap: 10px; margin: 18px 0 6px; }
-          .stat { flex: 1; border: 1px solid #E7E1D8; border-radius: 10px; padding: 10px 12px; }
-          .stat-label { font-size: 11px; color: #8A8178; }
-          .stat-value { font-size: 17px; font-weight: 700; margin-top: 2px; direction: ltr; text-align: right; }
-          h2 { font-size: 14px; font-weight: 700; margin: 22px 0 8px; color: #2B2420; }
-          table { width: 100%; border-collapse: collapse; }
-          th { font-size: 11px; font-weight: 600; color: #8A8178; text-align: right; padding: 6px 6px; border-bottom: 1px solid #D9D2C7; }
-          td { font-size: 11.5px; padding: 6px 6px; border-bottom: 1px solid #F0EBE4; vertical-align: top; }
-          td.num, th.num { text-align: left; direction: ltr; white-space: nowrap; }
-          td.muted { color: #8A8178; white-space: nowrap; }
-          tr.total td { font-weight: 700; border-top: 1px solid #D9D2C7; border-bottom: none; padding-top: 8px; }
-          .bar { height: 6px; background: #F2EDE6; border-radius: 3px; overflow: hidden; }
-          .bar span { display: block; height: 100%; background: #C9A15A; }
-          .footer { margin-top: 24px; font-size: 10px; color: #A39A90; text-align: center; }
-        </style>
+      const html = `
 
         <div class="head">
           <div>
@@ -724,64 +690,7 @@ export const ExportButtons = ({ costs, obligations = [], assets = [], title = "�
         <div class="footer">مشروعي · ${shortDate(new Date().toISOString())}</div>
       `;
 
-      document.body.appendChild(container);
-
-      // Wait for fonts and the logo to load
-      await document.fonts.ready;
-      await new Promise(resolve => setTimeout(resolve, 500));
-
-      // Row bottoms (in CSS px from the container top) so pages break between rows
-      const containerTop = container.getBoundingClientRect().top;
-      const breakPoints = Array.from(container.querySelectorAll('tr, h2, .stats, .head'))
-        .map((el) => (el as HTMLElement).getBoundingClientRect().bottom - containerTop)
-        .sort((a, b) => a - b);
-
-      const html2canvas = (await import('html2canvas')).default;
-      const scale = 2;
-      const canvas = await html2canvas(container, {
-        scale,
-        useCORS: true,
-        allowTaint: true,
-        backgroundColor: '#ffffff',
-      });
-
-      document.body.removeChild(container);
-
-      const pdf = new jsPDF('p', 'mm', 'a4');
-      const pdfWidth = pdf.internal.pageSize.getWidth();
-      const pdfHeight = pdf.internal.pageSize.getHeight();
-      const margin = 8;
-      const imgWidth = canvas.width;
-      const imgHeight = canvas.height;
-      const pxPerMm = imgWidth / (pdfWidth - margin * 2);
-      const pageImgHeight = (pdfHeight - margin * 2) * pxPerMm;
-      const breaks = breakPoints.map((b) => b * scale);
-
-      let position = 0;
-      let first = true;
-      while (position < imgHeight - 1) {
-        let end = Math.min(position + pageImgHeight, imgHeight);
-        if (end < imgHeight) {
-          const candidates = breaks.filter((b) => b > position + pageImgHeight * 0.5 && b <= end);
-          if (candidates.length) end = candidates[candidates.length - 1];
-        }
-        const sliceHeight = Math.max(1, Math.round(end - position));
-        const pageCanvas = document.createElement('canvas');
-        pageCanvas.width = imgWidth;
-        pageCanvas.height = sliceHeight;
-        const ctx = pageCanvas.getContext('2d');
-        if (ctx) {
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(0, 0, imgWidth, sliceHeight);
-          ctx.drawImage(canvas, 0, position, imgWidth, sliceHeight, 0, 0, imgWidth, sliceHeight);
-        }
-        if (!first) pdf.addPage();
-        pdf.addImage(pageCanvas.toDataURL('image/jpeg', 0.92), 'JPEG', margin, margin, pdfWidth - margin * 2, sliceHeight / pxPerMm);
-        first = false;
-        position = end;
-      }
-
-      pdf.save(`${title}-${new Date().toISOString().split('T')[0]}.pdf`);
+      await renderHtmlToPdf(html, `${title}-${new Date().toISOString().split('T')[0]}.pdf`);
       toast.success("تم تصدير البيانات إلى PDF بنجاح");
     } catch (error) {
       console.error('PDF export error:', error);
@@ -864,20 +773,7 @@ export const ExportButtons = ({ costs, obligations = [], assets = [], title = "�
   };
 
   const handleExport = () => {
-    switch (selectedFormat) {
-      case 'text':
-        handleExportText();
-        break;
-      case 'excel':
-        handleExportExcel();
-        break;
-      case 'pdf':
-        handleExportPDF();
-        break;
-      case 'whatsapp':
-        handleShareWhatsApp();
-        break;
-    }
+    handleExportPDF();
   };
 
   const clearDateRange = () => {
@@ -898,42 +794,6 @@ export const ExportButtons = ({ costs, obligations = [], assets = [], title = "�
             <SelectItem value="all">جميع التقارير</SelectItem>
             <SelectItem value="costs">التكاليف</SelectItem>
             <SelectItem value="obligations">الالتزامات</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
-
-      {/* Export Format Dropdown */}
-      <div className="flex flex-col gap-1">
-        <label className="text-xs text-muted-foreground">صيغة التصدير</label>
-        <Select value={selectedFormat} onValueChange={(value: ExportFormat) => setSelectedFormat(value)}>
-          <SelectTrigger className="w-[120px] bg-background">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent className="bg-popover z-50">
-            <SelectItem value="pdf">
-              <div className="flex items-center gap-2">
-                <Download className="h-4 w-4" />
-                PDF
-              </div>
-            </SelectItem>
-            <SelectItem value="excel">
-              <div className="flex items-center gap-2">
-                <FileSpreadsheet className="h-4 w-4" />
-                Excel
-              </div>
-            </SelectItem>
-            <SelectItem value="text">
-              <div className="flex items-center gap-2">
-                <FileText className="h-4 w-4" />
-                نص
-              </div>
-            </SelectItem>
-            <SelectItem value="whatsapp">
-              <div className="flex items-center gap-2">
-                <MessageCircle className="h-4 w-4 text-emerald-600" />
-                WhatsApp
-              </div>
-            </SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -1260,7 +1120,7 @@ export const ExportButtons = ({ costs, obligations = [], assets = [], title = "�
       {/* Export Button */}
       <Button onClick={handleExport} className="mt-5 gap-2">
         <Download className="h-4 w-4" />
-        تصدير
+        تصدير PDF
       </Button>
     </div>
   );

@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Trash2, Pencil, Search, Filter, FileText } from "lucide-react";
-import jsPDF from "jspdf";
+import { renderHtmlToPdf, escapeHtml, shortDate } from "@/lib/pdfRender";
 import logoImage from "@/assets/mashro3i-logo.png";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useCategoryNames } from "@/hooks/use-categories";
@@ -315,96 +315,32 @@ export const CostsTable = ({ costs, onUpdate }: CostsTableProps) => {
       if (minValue) filterChips.push(`حد أدنى: ${minValue}`);
       if (maxValue) filterChips.push(`حد أعلى: ${maxValue}`);
 
-      const container = document.createElement("div");
-      container.style.cssText = `position: fixed; left: -9999px; top: 0; width: 800px; background: white; padding: 40px; direction: rtl; text-align: right;`;
-      container.innerHTML = `
-        <style>
-          @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;600;700&display=swap');
-          * { font-family: 'Noto Sans Arabic', 'Segoe UI', Tahoma, sans-serif !important; }
-          h1 { font-size: 26px; color: #A8701A; margin: 0; font-weight: 700; }
-          h2 { font-size: 18px; color: #A8701A; margin: 20px 0 12px 0; border-bottom: 2px solid #A8701A; padding-bottom: 6px; }
-          .summary { background: #f8fafc; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; font-size: 13px; }
-          .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 16px 0; }
-          .chip { background: #FBEFD5; color: #7A4E12; padding: 4px 10px; border-radius: 999px; font-size: 12px; }
-          table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
-          th { background: #A8701A; color: white; padding: 10px 8px; font-size: 13px; font-weight: 600; }
-          td { padding: 9px 8px; font-size: 12px; border-bottom: 1px solid #e5e7eb; }
-          tr:nth-child(even) { background: #f9fafb; }
-          .total-row { font-weight: 700; background: #FBEFD5 !important; }
-          .footer { text-align: center; margin-top: 30px; font-size: 11px; color: #6b7280; }
-        </style>
-        <div style="text-align: center; margin-bottom: 20px;">
-          <img src="${logoImage}" alt="logo" style="max-width: 120px; height: auto; margin-bottom: 10px;" />
-          <h1>نتائج البحث في التكاليف</h1>
+      const e = escapeHtml;
+      const today = shortDate(new Date().toISOString());
+      const html = `
+        <div class="head">
+          <div>
+            <h1>نتائج البحث في التكاليف</h1>
+            <p>مشروعي · ${today}</p>
+          </div>
+          <img src="${logoImage}" alt="" style="height: 56px; width: auto;" />
         </div>
-        ${filterChips.length > 0 ? `<div><strong>الفلاتر المطبقة:</strong><div class="chips">${filterChips.map(c => `<span class="chip">${c}</span>`).join("")}</div></div>` : ""}
-        <div class="summary">
-          <p style="margin:4px 0;"><strong>عدد النتائج:</strong> ${filteredCosts.length} من أصل ${costs.length}</p>
-          <p style="margin:4px 0;"><strong>إجمالي القيمة:</strong> ${formatCurrency(total)} د.ك</p>
+        ${filterChips.length > 0 ? `<div class="chips">الفلاتر: ${filterChips.map(c => `<span class="chip">${e(c)}</span>`).join("")}</div>` : ""}
+        <div class="stats">
+          <div class="stat"><div class="stat-label">إجمالي القيمة</div><div class="stat-value">${formatCurrency(total)} د.ك</div></div>
+          <div class="stat"><div class="stat-label">عدد النتائج</div><div class="stat-value">${filteredCosts.length} / ${costs.length}</div></div>
         </div>
         <h2>التفاصيل</h2>
         <table>
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>البند</th>
-              <th>الفئة</th>
-              <th>القيمة</th>
-              <th>التاريخ</th>
-            </tr>
-          </thead>
+          <thead><tr><th style="width: 32px">#</th><th>البند</th><th>الفئة</th><th>التاريخ</th><th class="num">المبلغ (د.ك)</th></tr></thead>
           <tbody>
-            ${filteredCosts.map((c, i) => `
-              <tr>
-                <td>${i + 1}</td>
-                <td>${c.name}</td>
-                <td>${c.category}</td>
-                <td>${formatCurrency(c.value)} د.ك</td>
-                <td>${formatDate(c.date)}</td>
-              </tr>
-            `).join("")}
-            <tr class="total-row">
-              <td></td>
-              <td>الإجمالي</td>
-              <td></td>
-              <td>${formatCurrency(total)} د.ك</td>
-              <td></td>
-            </tr>
+            ${filteredCosts.map((c, i) => `<tr><td class="muted">${i + 1}</td><td>${e(c.name)}</td><td class="muted">${e(c.category)}</td><td class="muted">${shortDate(c.date)}</td><td class="num">${formatCurrency(c.value)}</td></tr>`).join("")}
+            <tr class="total"><td></td><td>الإجمالي</td><td></td><td></td><td class="num">${formatCurrency(total)}</td></tr>
           </tbody>
         </table>
-        <div class="footer">تم إنشاء التقرير بتاريخ ${formatDate(new Date().toISOString())}</div>
+        <div class="footer">مشروعي · ${today}</div>
       `;
-      document.body.appendChild(container);
-      await document.fonts.ready;
-      await new Promise(r => setTimeout(r, 400));
-
-      const html2canvas = (await import("html2canvas")).default;
-      const canvas = await html2canvas(container, { scale: 2, useCORS: true, allowTaint: true, backgroundColor: "#ffffff" });
-      document.body.removeChild(container);
-
-      const imgData = canvas.toDataURL("image/png");
-      const pdf = new jsPDF("p", "mm", "a4");
-      const pdfWidth = pdf.internal.pageSize.getWidth();
-      const pdfHeight = pdf.internal.pageSize.getHeight();
-      const imgWidth = pdfWidth - 20;
-      const imgHeight = (canvas.height * imgWidth) / canvas.width;
-      const pageHeight = pdfHeight - 20;
-
-      if (imgHeight <= pageHeight) {
-        pdf.addImage(imgData, "PNG", 10, 10, imgWidth, imgHeight);
-      } else {
-        let heightLeft = imgHeight;
-        let position = 10;
-        pdf.addImage(imgData, "PNG", 10, position, imgWidth, imgHeight);
-        heightLeft -= pageHeight;
-        while (heightLeft > 0) {
-          position = heightLeft - imgHeight + 10;
-          pdf.addPage();
-          pdf.addImage(imgData, "PNG", 10, position, imgWidth, imgHeight);
-          heightLeft -= pageHeight;
-        }
-      }
-      pdf.save(`نتائج-البحث-${new Date().toISOString().split("T")[0]}.pdf`);
+      await renderHtmlToPdf(html, `نتائج-البحث-${new Date().toISOString().split("T")[0]}.pdf`);
       toast.success("تم تصدير ملف PDF بنجاح");
     } catch (e) {
       console.error(e);
