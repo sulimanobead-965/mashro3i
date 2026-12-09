@@ -4,8 +4,9 @@ import jsPDF from "jspdf";
 export const PDF_STYLES = `
   @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;600;700&display=swap');
   * { font-family: 'Noto Sans Arabic', 'Segoe UI', Tahoma, sans-serif !important; box-sizing: border-box; }
-  .head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 14px; border-bottom: 1px solid #E7E1D8; }
-  .head h1 { margin: 0; font-size: 22px; font-weight: 700; line-height: 1.6; }
+  .head { display: flex; flex-direction: column-reverse; align-items: center; text-align: center; gap: 6px; padding-bottom: 16px; border-bottom: 1px solid #EADBC0; }
+  .head img { height: 110px !important; width: auto; }
+  .head h1 { margin: 0; font-size: 24px; font-weight: 700; line-height: 1.6; color: #2B2420; }
   .head p { margin: 2px 0 0; font-size: 12px; color: #8A8178; line-height: 1.7; }
   .chips { margin: 14px 0 0; font-size: 12px; color: #8A8178; line-height: 2.2; }
   .chip { color: #2B2420; font-weight: 600; }
@@ -34,6 +35,31 @@ export const shortDate = (d: string) => {
 
 export const escapeHtml = (s: unknown) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
+
+/** Gold rounded frame with a soft 3D edge, drawn on every page. */
+function drawFrame(pdf: jsPDF, w: number, h: number) {
+  const o = 7; // outer inset (mm)
+  const r = 6;
+  // soft drop shadow
+  pdf.setFillColor(232, 226, 216);
+  pdf.roundedRect(o + 0.9, o + 1.3, w - o * 2, h - o * 2, r, r, "F");
+  pdf.setFillColor(240, 235, 227);
+  pdf.roundedRect(o + 0.45, o + 0.65, w - o * 2, h - o * 2, r, r, "F");
+  // raised gold border
+  pdf.setFillColor(242, 214, 150);
+  pdf.setDrawColor(201, 161, 90);
+  pdf.setLineWidth(0.35);
+  pdf.roundedRect(o, o, w - o * 2, h - o * 2, r, r, "FD");
+  // highlight ring (gives the bevel)
+  pdf.setDrawColor(251, 239, 213);
+  pdf.setLineWidth(0.6);
+  pdf.roundedRect(o + 1.1, o + 1.1, w - (o + 1.1) * 2, h - (o + 1.1) * 2, r - 1, r - 1, "S");
+  // inner white page
+  pdf.setFillColor(255, 255, 255);
+  pdf.setDrawColor(214, 184, 128);
+  pdf.setLineWidth(0.3);
+  pdf.roundedRect(o + 2.6, o + 2.6, w - (o + 2.6) * 2, h - (o + 2.6) * 2, r - 2, r - 2, "FD");
+}
 
 /**
  * Renders HTML (built with PDF_STYLES) to an A4 PDF and downloads it.
@@ -68,7 +94,7 @@ export async function renderHtmlToPdf(innerHtml: string, fileName: string) {
     const pdf = new jsPDF("p", "mm", "a4");
     const pdfWidth = pdf.internal.pageSize.getWidth();
     const pdfHeight = pdf.internal.pageSize.getHeight();
-    const margin = 8;
+    const margin = 17; // room for the page frame
     const pxPerMm = canvas.width / (pdfWidth - margin * 2);
     const pageImgHeight = (pdfHeight - margin * 2) * pxPerMm;
     const breaks = breakPoints.map((b) => b * scale);
@@ -92,6 +118,7 @@ export async function renderHtmlToPdf(innerHtml: string, fileName: string) {
         ctx.drawImage(canvas, 0, position, canvas.width, sliceHeight, 0, 0, canvas.width, sliceHeight);
       }
       if (!first) pdf.addPage();
+      drawFrame(pdf, pdfWidth, pdfHeight);
       pdf.addImage(page.toDataURL("image/jpeg", 0.92), "JPEG", margin, margin, pdfWidth - margin * 2, sliceHeight / pxPerMm);
       first = false;
       position = end;
